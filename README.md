@@ -1,36 +1,37 @@
 # Skill Buat Video Cepat (gaya 3seconds / Milmo)
 
-Skill Claude / AndCode / OpenCode untuk membuat video animasi
-vertikal TikTok dari `brief.txt` + `vo.mp3`.
+Skill untuk membuat video animasi vertikal dari brief + narasi AI + TTS pria Indonesia menjadi MP4.
 
 ## Isi paket
-
 - `SKILL.md` — instruksi skill untuk AI agent
-- `scripts/video_gaya_milmo.py` — script render (Python + Pillow + FFmpeg)
+- `scripts/video_gaya_milmo.py` — script render Python + Pillow + FFmpeg
 - `examples/brief.txt` — contoh brief
 
-## Cara pakai di AndCode / Claude
+## Input
+- `brief.txt`: caption satu baris per scene
+- `narasi.txt`: naskah lengkap yang dibacakan AI
+- `vo.mp3`: opsional; jika tidak disediakan, dibuat otomatis
 
-1. Copy folder `skill-3seconds` ini ke folder skill agent kamu.
-   Di Claude: `~/.claude/skills/buat-video-cepat/`
-   Di AndCode / OpenCode: taruh di folder skill yang sama.
-2. Di chat agent, kirim `brief.txt` dan `vo.mp3`, lalu ketik:
-   `Editkan, jadikan MP4`
-3. Agent akan jalankan `scripts/video_gaya_milmo.py`.
+## TTS otomatis
+Menggunakan Microsoft Edge TTS dengan suara pria Indonesia **ArdiNeural (id-ID-ArdiNeural)**. Tidak memerlukan API key atau kredit API, tetapi perlu koneksi internet.
 
-## Cara pakai di Termux (tanpa agent)
-
-```
-cd ~/storage/downloads
-python video_gaya_milmo.py
-mv video_gaya_milmo.mp4 ~/storage/movies/
+## Instalasi di Termux
+```bash
+pkg install python ffmpeg
+pip install pillow edge-tts
 ```
 
-`brief.txt` dan `vo.mp3` harus ada di Downloads dulu.
+Simpan brief.txt dan narasi.txt di Downloads, lalu jalankan:
+```bash
+python scripts/video_gaya_milmo.py
+```
+
+Output: `video_gaya_milmo.mp4` di Downloads. MP4 harus diverifikasi dengan ffprobe sebelum dibagikan.
+
+## Cara pakai dengan AI agent
+1. Salin folder skill ke folder skills agent.
+2. Minta AI membuat naskah, caption, lalu simpan sebagai narasi.txt dan brief.txt.
+3. Jalankan script untuk membuat TTS dan MP4.
 
 ## Catatan
-
-Skill asli "3seconds" di video TikTok @milimiloreal adalah
-skill berbayar / join member. Skill ini adalah versi tiruan
-gratis yang saya buat dari nol, dengan alur yang sama:
-brief + suara -> MP4.
+Ini implementasi mandiri bergaya alur 3seconds, bukan salinan resmi skill berbayar @milimiloreal.
