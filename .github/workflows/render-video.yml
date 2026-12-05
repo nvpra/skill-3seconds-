@@ -1,6 +1,11 @@
 name: Render MP4 on GitHub
 
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "output/**"
+      - ".github/workflows/render-video.yml"
   workflow_dispatch:
 
 permissions:
@@ -33,9 +38,9 @@ jobs:
 
       - name: Render and verify MP4
         run: |
-          python scripts/video_gaya_milmo.py
+          WATERMARK="OTAK DUIT" python scripts/video_gaya_milmo.py
           mkdir -p output
-          mv video_gaya_milmo.mp4 output/OTAK-DUIT-Kebocoran-Uang.mp4
+          mv video_gaya_milmo.mp4 output/OTAK-DUIT-Cara-Bahagia.mp4
           ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output/OTAK-DUIT-Kebocoran-Uang.mp4
 
       - name: Save MP4 to repository
