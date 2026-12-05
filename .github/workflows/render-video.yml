@@ -41,12 +41,12 @@ jobs:
           WATERMARK="OTAK DUIT" python scripts/video_gaya_milmo.py
           mkdir -p output
           mv video_gaya_milmo.mp4 output/OTAK-DUIT-Cara-Bahagia.mp4
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output/OTAK-DUIT-Kebocoran-Uang.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output/OTAK-DUIT-Cara-Bahagia.mp4
 
       - name: Save MP4 to repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add output/OTAK-DUIT-Kebocoran-Uang.mp4
+          git add output/OTAK-DUIT-Cara-Bahagia.mp4
           git commit -m "Add rendered OTAK DUIT MP4" || echo "No changes to commit"
           git push
