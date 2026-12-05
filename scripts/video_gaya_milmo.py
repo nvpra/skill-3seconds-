@@ -1,161 +1,64 @@
-# Video gaya Milmo / TikTok @milimiloreal - dibuat di Termux
-# Cara kerja mirip skill "3seconds" di video itu, tapi gratis pakai kode ini:
-#   1. Tulis naskah di brief.txt (1 baris = 1 scene / 1 caption)
-#   2. Rekam suara kamu jadi vo.mp3, taruh di Downloads
-#   3. Jalanin script ini, ketik: Editkan, jadikan MP4
-#      (di Termux: python video_gaya_milmo.py)
-# Hasil: video_gaya_milmo.mp4 (720x1280 vertikal, buat TikTok)
-#   mv video_gaya_milmo.mp4 ~/storage/movies/
-#
-# Isi contoh brief.txt:
-#   PAKAI CLAUDE SEKARANG!
-#   GAK PERLU LAGI PROMPT GAMBAR
-#   GAK PERLU LAGI PROMPT VIDEO
-#   CUKUP KIRIM BRIEF DAN SUARA
-#   EDITKAN, JADIKAN MP4
-
-import os
-import subprocess
-import math
+import os, math, subprocess, shutil
 from PIL import Image, ImageDraw, ImageFont
 
-LEBAR, TINGGI = 720, 1280
-FPS = 24
-HASIL = "video_gaya_milmo.mp4"
-BRIEF = "brief.txt"
-VO = "vo.mp3"
-
-DOWNLOADS = os.path.expanduser("~/storage/downloads")
-if os.path.isdir(DOWNLOADS):
-    os.chdir(DOWNLOADS)
-
-def font(ukuran, tebal=False):
-    for p in [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if tebal else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "/data/data/com.termux/files/usr/share/fonts/DejaVuSans-Bold.ttf" if tebal else "/data/data/com.termux/files/usr/share/fonts/DejaVuSans.ttf",
-    ]:
-        if os.path.exists(p):
-            return ImageFont.truetype(p, ukuran)
+W,H,FPS=720,1280,24
+BASE=os.path.expanduser("~/storage/downloads")
+if os.path.isdir(BASE): os.chdir(BASE)
+def get_font(size,bold=False):
+    paths=["/data/data/com.termux/files/usr/share/fonts/DejaVuSans-Bold.ttf" if bold else "/data/data/com.termux/files/usr/share/fonts/DejaVuSans.ttf",
+           "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
+    for p in paths:
+        if os.path.isfile(p): return ImageFont.truetype(p,size)
     return ImageFont.load_default()
-
-def durasi_audio(path):
-    out = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "default=noprint_wrappers=1:nokey=1", path],
-        capture_output=True, text=True)
-    try:
-        return float(out.stdout.strip())
-    except Exception:
-        return 10.0
-
-def baca_brief():
-    if not os.path.exists(BRIEF):
-        return ["PAKAI CLAUDE SEKARANG!", "GAK PERLU LAGI PROMPT GAMBAR",
-                "GAK PERLU LAGI PROMPT VIDEO", "CUKUP KIRIM BRIEF DAN SUARA",
-                "EDITKAN, JADIKAN MP4"]
-    with open(BRIEF, encoding="utf-8") as f:
-        baris = [b.strip() for b in f if b.strip()]
-    return baris if baris else ["EDITKAN, JADIKAN MP4"]
-
-def bungkus_teks(d, teks, f, lebar_max):
-    kata = teks.split()
-    baris, cur = [], ""
-    for k in kata:
-        tes = (cur + " " + k).strip()
-        w = d.textbbox((0, 0), tes, font=f)[2]
-        if w <= lebar_max:
-            cur = tes
+def wrap(draw,text,font,maxw):
+    out=[]; line=""
+    for word in text.split():
+        test=(line+" "+word).strip()
+        if draw.textbbox((0,0),test,font=font)[2] <= maxw: line=test
         else:
-            baris.append(cur)
-            cur = k
-    if cur:
-        baris.append(cur)
-    return baris
-
-def gambar_karakter(d, cx, cy, waktu, bicara):
-    # Kepala putih, rambut coklat runcing, baju biru
-    d.ellipse([cx - 70, cy - 70, cx + 70, cy + 70], fill=(255, 255, 255), outline=(0, 0, 0), width=4)
-    for dx, dy in [(-55, -45), (-25, -65), (0, -70), (25, -65), (55, -45)]:
-        d.polygon([(cx + dx - 18, cy - 40), (cx + dx, cy + dy - 10), (cx + dx + 18, cy - 40)], fill=(140, 80, 30))
-    d.arc([cx - 70, cy - 70, cx + 70, cy + 10], 180, 360, fill=(140, 80, 30), width=18)
-    kedip = 1 if (waktu % 3) < 2.8 else 0.2
-    d.ellipse([cx - 35, cy - 10, cx - 15, cy - 10 + 18 * kedip], fill=(0, 0, 0))
-    d.ellipse([cx + 15, cy - 10, cx + 35, cy - 10 + 18 * kedip], fill=(0, 0, 0))
-    buka = 12 + 10 * abs(math.sin(waktu * 8)) if bicara else 6
-    d.ellipse([cx - 15, cy + 25, cx + 15, cy + 25 + buka], fill=(0, 0, 0))
-    d.rounded_rectangle([cx - 90, cy + 75, cx + 90, cy + 220], radius=20, fill=(40, 110, 220), outline=(0, 0, 0), width=3)
-    d.text((cx - 38, cy + 130), "Milmo", fill=(255, 255, 255), font=font(32, True))
-    ay = cy + 120 - (25 if bicara else 0)
-    d.line([(cx - 90, cy + 110), (cx - 140, ay)], fill=(255, 255, 255), width=10)
-    d.line([(cx + 90, cy + 110), (cx + 140, cy + 130)], fill=(255, 255, 255), width=10)
-
-def gambar_frame(caption, idx, total, waktu, scene_no, total_scene):
-    img = Image.new("RGB", (LEBAR, TINGGI), (25, 25, 90))
-    d = ImageDraw.Draw(img)
-    for (x, y, c) in [(90, 180, (120, 220, 120)), (160, 140, (255, 220, 80)), (600, 200, (150, 150, 255))]:
-        d.polygon([(x, y - 25), (x + 22, y - 12), (x + 22, y + 12), (x, y + 25), (x - 22, y + 12), (x - 22, y - 12)], fill=c)
-    d.rectangle([40, 320, 220, 340], fill=(120, 70, 40))
-    for i, c in enumerate([(200, 80, 80), (80, 200, 120), (120, 120, 255)]):
-        d.rectangle([55 + i * 50, 270, 90 + i * 50, 320], fill=c)
-    d.rectangle([0, 980, LEBAR, 1010], fill=(210, 150, 90))
-    d.rectangle([40, 1010, 70, 1180], fill=(180, 120, 60))
-    d.rectangle([650, 1010, 680, 1180], fill=(180, 120, 60))
-    d.rectangle([60, 820, 230, 970], fill=(240, 240, 240), outline=(0, 0, 0), width=3)
-    for yy in range(850, 950, 25):
-        d.line([(80, yy), (210, yy)], fill=(180, 180, 180), width=6)
-    d.ellipse([560, 840, 620, 920], fill=(180, 180, 180), outline=(0, 0, 0), width=3)
-    d.line([(590, 920), (590, 980)], fill=(0, 0, 0), width=8)
-    gambar_karakter(d, LEBAR // 2, 700, waktu, bicara=True)
-    f = font(52, True)
-    baris = bungkus_teks(d, caption, f, LEBAR - 60)
-    y = 1050
-    for b in baris:
-        w = d.textbbox((0, 0), b, font=f)[2]
-        for dx, dy in [(-2, 0), (2, 0), (0, -2), (0, 2)]:
-            d.text(((LEBAR - w) // 2 + dx, y + dy), b, fill=(0, 0, 0), font=f)
-        d.text(((LEBAR - w) // 2, y), b, fill=(255, 255, 255), font=f)
-        y += 62
-    d.rounded_rectangle([130, 40, 590, 100], radius=15, outline=(255, 80, 200), width=3)
-    d.text((150, 55), "TikTok @milimiloreal", fill=(100, 220, 255), font=font(28, True))
-    d.text((30, 120), f"{scene_no}/{total_scene}", fill=(255, 255, 255), font=font(28, True))
-    d.rectangle([0, TINGGI - 14, LEBAR, TINGGI], fill=(0, 0, 0))
-    d.rectangle([0, TINGGI - 14, int(LEBAR * (idx / max(1, total))), TINGGI], fill=(255, 210, 60))
-    return img
-
+            if line: out.append(line)
+            line=word
+    if line: out.append(line)
+    return out
+def frame(caption,t,idx,total):
+    im=Image.new("RGB",(W,H),(24,25,82)); d=ImageDraw.Draw(im)
+    d.rectangle((0,970,W,1000),fill=(180,125,75))
+    d.rectangle((55,820,235,960),fill=(225,230,240),outline="black",width=4)
+    for y in range(845,950,25): d.line((75,y,215,y),fill=(100,110,130),width=5)
+    d.ellipse((555,835,625,915),fill=(160,165,175),outline="black",width=3)
+    d.line((590,915,590,970),fill="black",width=8)
+    cx,cy=360,680
+    d.ellipse((cx-72,cy-72,cx+72,cy+72),fill="white",outline="black",width=4)
+    for dx,dy in [(-55,-45),(-25,-65),(0,-70),(25,-65),(55,-45)]:
+        d.polygon([(cx+dx-18,cy-40),(cx+dx,cy+dy-10),(cx+dx+18,cy-40)],fill=(135,75,30))
+    d.ellipse((cx-35,cy-8,cx-15,cy+12),fill="black"); d.ellipse((cx+15,cy-8,cx+35,cy+12),fill="black")
+    mouth=12+10*abs(math.sin(t*8)); d.ellipse((cx-14,cy+25,cx+14,cy+25+mouth),fill="black")
+    d.rounded_rectangle((cx-92,cy+75,cx+92,cy+245),radius=22,fill=(45,115,220),outline="black",width=4)
+    d.text((cx-40,cy+135),"AI",font=get_font(34,True),fill="white")
+    f=get_font(48,True); lines=wrap(d,caption,f,W-60); y=1040
+    for line in lines:
+        box=d.textbbox((0,0),line,font=f); x=(W-(box[2]-box[0]))//2
+        d.text((x,y),line,font=f,fill="white",stroke_width=3,stroke_fill="black"); y+=60
+    d.rectangle((0,H-14,W,H),fill="black")
+    d.rectangle((0,H-14,int(W*idx/max(1,total)),H),fill=(255,210,55))
+    return im
 def main():
-    captions = baca_brief()
-    print("Brief dibaca:", len(captions), "scene")
-    for c in captions:
-        print(" -", c)
-    if not os.path.exists(VO):
-        print("vo.mp3 tidak ketemu di Downloads! Rekam dulu suara kamu jadi vo.mp3")
-        raise SystemExit(1)
-    total = durasi_audio(VO)
-    print(f"Durasi vo.mp3: {total:.2f} detik")
-    per_scene = total / len(captions)
-    print(f"Per scene: {per_scene:.2f} detik")
-    os.makedirs("frames_milmo", exist_ok=True)
-    frame_no = 0
-    for si, cap in enumerate(captions):
-        n = int(per_scene * FPS)
-        print(f"Render scene {si+1}: {n} frame...")
-        for i in range(n):
-            img = gambar_frame(cap, i, n, i / FPS, si + 1, len(captions))
-            img.save(f"frames_milmo/f{frame_no:05d}.png")
-            frame_no += 1
-            if frame_no % 240 == 0:
-                print(f"  frame {frame_no}")
-    print(f"Total frame: {frame_no}, gabung jadi video...")
-    subprocess.run([
-        "ffmpeg", "-y", "-framerate", str(FPS), "-i", "frames_milmo/f%05d.png",
-        "-i", VO, "-c:v", "libx264", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-shortest", HASIL
-    ], check=False)
-    print("Selesai! Video:", HASIL)
-    import shutil
-    if os.path.isdir("frames_milmo"):
-        shutil.rmtree("frames_milmo")
-    print("Bekas frame sudah dihapus.")
-
-if __name__ == "__main__":
-    main()
+    if not os.path.isfile("brief.txt"): raise SystemExit("brief.txt tidak ditemukan.")
+    if not os.path.isfile("vo.mp3"): raise SystemExit("vo.mp3 tidak ditemukan. Simpan audio di Downloads.")
+    with open("brief.txt",encoding="utf-8") as f: scenes=[x.strip() for x in f if x.strip()]
+    if not scenes: raise SystemExit("brief.txt kosong.")
+    probe=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1","vo.mp3"],capture_output=True,text=True,check=True)
+    duration=float(probe.stdout.strip())
+    if duration<=0: raise SystemExit("Durasi audio tidak valid.")
+    folder="frames_milmo"; shutil.rmtree(folder,ignore_errors=True); os.makedirs(folder)
+    total=max(1,round(duration*FPS)); idx=0
+    try:
+        for s,caption in enumerate(scenes):
+            start=round(s*total/len(scenes)); end=round((s+1)*total/len(scenes))
+            for n in range(start,end):
+                frame(caption,n/FPS,n+1,total).save(f"{folder}/f{idx:05d}.png"); idx+=1
+        subprocess.run(["ffmpeg","-y","-framerate",str(FPS),"-i",f"{folder}/f%05d.png","-i","vo.mp3","-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac","-shortest","video_gaya_milmo.mp4"],check=True)
+        subprocess.run(["ffprobe","-v","error","video_gaya_milmo.mp4"],check=True)
+        print("MP4 berhasil dibuat dan diverifikasi:",os.path.abspath("video_gaya_milmo.mp4"))
+    finally: shutil.rmtree(folder,ignore_errors=True)
+if __name__=="__main__": main()
