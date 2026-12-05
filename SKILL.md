@@ -1,37 +1,52 @@
 ---
 name: buat-video-cepat
-description: Membuat video animasi vertikal gaya 3seconds dari brief.txt dan narasi AI menjadi MP4 dengan TTS pria Indonesia.
+description: Membuat video vertikal animasi edukasi bergaya studio kartun 3Seconds menggunakan Python, Pillow, FFmpeg, dan TTS pria Indonesia tanpa AI generatif.
 ---
 
-# Buat Video Cepat
+# Skill Video Animasi 3Seconds
 
-Input:
-- brief.txt: satu baris untuk setiap scene/caption.
-- narasi.txt: naskah lengkap yang dibacakan.
-- vo.mp3: opsional. Jika tidak ada, buat otomatis dari narasi.txt.
+## Arah visual
+- Video vertikal 9:16, 720x1280, 30 FPS.
+- Studio presenter bernuansa biru-ungu dengan garis neon, rak, jendela, meja, monitor, dan mikrofon.
+- Presenter kartun 2D berambut cokelat, kaus biru, gerakan tubuh/tangan, mulut bicara, dan ekspresi.
+- Caption besar di bagian bawah; warna putih dan kuning dengan outline gelap.
+- Kartu ilustrasi/screenshot per scene bila aset tersedia.
+- Progress bar, watermark, dan transisi visual yang konsisten.
 
-## Alur AI
-1. Buat naskah narasi sesuai topik dan durasi yang diminta pengguna.
-2. Buat caption singkat per scene di brief.txt.
-3. Simpan naskah lengkap sebagai narasi.txt.
-4. Jalankan renderer. Jika vo.mp3 belum ada, renderer mencoba Microsoft Edge TTS suara pria Indonesia ArdiNeural (id-ID-ArdiNeural). Jika koneksi/Edge TTS gagal, renderer otomatis mencoba eSpeak bahasa Indonesia sebagai cadangan.
-5. Render MP4 vertikal 720x1280, 24 fps dengan audio narasi.
-6. Verifikasi MP4 menggunakan ffprobe sebelum memberikan tautan.
+## Input
+- `brief.txt`: satu caption untuk setiap scene, satu baris per scene.
+- `narasi.txt`: naskah lengkap untuk suara presenter.
+- `vo.mp3`: opsional; bila disediakan, gunakan audio ini.
+- `assets/scene_01.png`, `assets/scene_02.png`, dan seterusnya: opsional, ilustrasi atau screenshot untuk scene terkait.
 
-## Instalasi dan menjalankan di Termux
+## Alur produksi
+1. Susun naskah dan pecah menjadi caption singkat per scene.
+2. Simpan caption di `brief.txt` dan naskah di `narasi.txt`.
+3. Buat suara pria Indonesia ArdiNeural melalui Microsoft Edge TTS bila `vo.mp3` belum disediakan. eSpeak Indonesia menjadi cadangan.
+4. Render karakter, studio, caption, gerak, dan kartu ilustrasi dengan Python + Pillow.
+5. Gabungkan frame dan audio dengan FFmpeg menjadi MP4.
+6. Verifikasi file dengan ffprobe sebelum membagikannya.
+
+## Tanpa AI generatif
+Jangan memakai AI generatif untuk membuat gambar, video, karakter, atau menyusun adegan. Visual dibuat oleh kode Python/Pillow dan aset gambar yang disediakan. TTS hanya mengubah naskah menjadi suara; tidak membutuhkan API key atau kredit AI generatif.
+
+## Instalasi Termux
 ```bash
 pkg install python ffmpeg espeak-ng
 pip install pillow edge-tts
+```
+
+Simpan input di folder Downloads, lalu jalankan:
+```bash
 python scripts/video_gaya_milmo.py
 ```
 
-Script membaca brief.txt dan narasi.txt dari ~/storage/downloads, membuat vo.mp3 otomatis jika belum tersedia, lalu menyimpan video_gaya_milmo.mp4 di Downloads.
+Output: `video_gaya_milmo.mp4` di Downloads. Watermark dapat diatur melalui variabel lingkungan `WATERMARK`; default: `OTAK DUIT`.
 
-Aturan:
-- Gunakan suara pria Indonesia id-ID-ArdiNeural secara default.
-- Tidak memerlukan API key atau kredit API. Edge TTS membutuhkan internet; eSpeak menjadi cadangan offline dengan kualitas suara lebih sederhana.
-- Jika pengguna sudah menyediakan vo.mp3, gunakan audio itu dan jangan membuat ulang.
-- Caption hanya diambil dari brief.txt.
-- Audio wajib masuk ke MP4.
-- Verifikasi file MP4 sebelum menyatakan selesai.
-- Jangan menghapus input pengguna atau MP4 sebelum pengguna mengonfirmasi sudah mengunduh.
+## Aturan
+- Suara pria Indonesia `id-ID-ArdiNeural` menjadi default.
+- Audio narasi wajib masuk ke MP4.
+- Jika `vo.mp3` disediakan, jangan buat ulang.
+- Caption hanya diambil dari `brief.txt`.
+- Jangan menghapus input atau MP4 sebelum pengguna mengonfirmasi sudah mengunduh.
+- Jangan menyatakan render berhasil sebelum file MP4 benar-benar ada dan lolos pemeriksaan ffprobe.
