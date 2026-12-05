@@ -35,3 +35,7 @@ Output: `video_gaya_milmo.mp4` di Downloads. MP4 harus diverifikasi dengan ffpro
 
 ## Catatan
 Ini implementasi mandiri bergaya alur 3seconds, bukan salinan resmi skill berbayar @milimiloreal.
+
+
+## Uji terbaru
+Render uji 1 menit: Cara Bahagia Tanpa Harus Menunggu Hidup Sempurna.
