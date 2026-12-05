@@ -24,13 +24,37 @@ def wrap(draw,text,font,maxw):
     return out
 
 def make_voice():
-    if os.path.isfile("vo.mp3"): return
+    if os.path.isfile("vo.mp3") and os.path.getsize("vo.mp3") > 0: return
     if not os.path.isfile("narasi.txt"):
         raise SystemExit("narasi.txt tidak ditemukan. AI harus menulis naskah narasi terlebih dahulu.")
-    print("Membuat suara pria Indonesia dengan Microsoft Edge TTS...")
-    subprocess.run(["edge-tts","--voice","id-ID-ArdiNeural","--file","narasi.txt","--write-media","vo.mp3"],check=True)
-    if not os.path.isfile("vo.mp3") or os.path.getsize("vo.mp3")==0:
-        raise SystemExit("TTS gagal membuat vo.mp3.")
+    if os.path.exists("vo.mp3"): os.remove("vo.mp3")
+
+    edge = shutil.which("edge-tts")
+    if edge:
+        print("Mencoba Edge TTS suara pria Indonesia ArdiNeural...")
+        try:
+            subprocess.run([edge,"--voice","id-ID-ArdiNeural","--file","narasi.txt","--write-media","vo.mp3"],check=True,timeout=90)
+            if os.path.isfile("vo.mp3") and os.path.getsize("vo.mp3") > 0:
+                print("Suara berhasil dibuat dengan Edge TTS.")
+                return
+        except (subprocess.SubprocessError, OSError) as exc:
+            print("Edge TTS gagal:", exc)
+        if os.path.exists("vo.mp3"): os.remove("vo.mp3")
+
+    voice = shutil.which("espeak-ng") or shutil.which("espeak")
+    if voice:
+        print("Memakai suara cadangan eSpeak bahasa Indonesia...")
+        wav = "vo_fallback.wav"
+        try:
+            subprocess.run([voice,"-v","id","-s","145","-p","38","-a","165","-f","narasi.txt","-w",wav],check=True,timeout=120)
+            subprocess.run(["ffmpeg","-y","-i",wav,"-codec:a","libmp3lame","-qscale:a","3","vo.mp3"],check=True,timeout=120)
+        finally:
+            if os.path.exists(wav): os.remove(wav)
+        if os.path.isfile("vo.mp3") and os.path.getsize("vo.mp3") > 0:
+            print("Suara berhasil dibuat dengan eSpeak.")
+            return
+
+    raise SystemExit("TTS gagal. Instal edge-tts atau espeak-ng, lalu coba lagi.")
 
 def frame(caption,t,idx,total):
     im=Image.new("RGB",(W,H),(24,25,82)); d=ImageDraw.Draw(im)
