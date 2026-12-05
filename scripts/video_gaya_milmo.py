@@ -142,7 +142,8 @@ def make_frame(caption,t,idx,total,scene_count):
     # progress bar and watermark
     d.rectangle((0,H-12,W,H),fill=(8,8,20))
     d.rectangle((0,H-12,int(W*(idx+1)/max(1,scene_count)),H),fill=YELLOW)
-    watermark=os.environ.get("WATERMARK","OTAK DUIT")\n    d.text((W-205,28),watermark,font=font(20,True),fill=(255,255,255,210))
+    watermark=os.environ.get("WATERMARK","OTAK DUIT")
+    d.text((W-205,28),watermark,font=font(20,True),fill=(255,255,255,210))
     return im
 
 def main():
