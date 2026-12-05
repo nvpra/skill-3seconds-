@@ -4,12 +4,14 @@ from PIL import Image, ImageDraw, ImageFont
 W,H,FPS=720,1280,24
 BASE=os.path.expanduser("~/storage/downloads")
 if os.path.isdir(BASE): os.chdir(BASE)
+
 def get_font(size,bold=False):
     paths=["/data/data/com.termux/files/usr/share/fonts/DejaVuSans-Bold.ttf" if bold else "/data/data/com.termux/files/usr/share/fonts/DejaVuSans.ttf",
            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
     for p in paths:
         if os.path.isfile(p): return ImageFont.truetype(p,size)
     return ImageFont.load_default()
+
 def wrap(draw,text,font,maxw):
     out=[]; line=""
     for word in text.split():
@@ -20,6 +22,16 @@ def wrap(draw,text,font,maxw):
             line=word
     if line: out.append(line)
     return out
+
+def make_voice():
+    if os.path.isfile("vo.mp3"): return
+    if not os.path.isfile("narasi.txt"):
+        raise SystemExit("narasi.txt tidak ditemukan. AI harus menulis naskah narasi terlebih dahulu.")
+    print("Membuat suara pria Indonesia dengan Microsoft Edge TTS...")
+    subprocess.run(["edge-tts","--voice","id-ID-ArdiNeural","--file","narasi.txt","--write-media","vo.mp3"],check=True)
+    if not os.path.isfile("vo.mp3") or os.path.getsize("vo.mp3")==0:
+        raise SystemExit("TTS gagal membuat vo.mp3.")
+
 def frame(caption,t,idx,total):
     im=Image.new("RGB",(W,H),(24,25,82)); d=ImageDraw.Draw(im)
     d.rectangle((0,970,W,1000),fill=(180,125,75))
@@ -42,11 +54,12 @@ def frame(caption,t,idx,total):
     d.rectangle((0,H-14,W,H),fill="black")
     d.rectangle((0,H-14,int(W*idx/max(1,total)),H),fill=(255,210,55))
     return im
+
 def main():
     if not os.path.isfile("brief.txt"): raise SystemExit("brief.txt tidak ditemukan.")
-    if not os.path.isfile("vo.mp3"): raise SystemExit("vo.mp3 tidak ditemukan. Simpan audio di Downloads.")
     with open("brief.txt",encoding="utf-8") as f: scenes=[x.strip() for x in f if x.strip()]
     if not scenes: raise SystemExit("brief.txt kosong.")
+    make_voice()
     probe=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1","vo.mp3"],capture_output=True,text=True,check=True)
     duration=float(probe.stdout.strip())
     if duration<=0: raise SystemExit("Durasi audio tidak valid.")
@@ -61,4 +74,5 @@ def main():
         subprocess.run(["ffprobe","-v","error","video_gaya_milmo.mp4"],check=True)
         print("MP4 berhasil dibuat dan diverifikasi:",os.path.abspath("video_gaya_milmo.mp4"))
     finally: shutil.rmtree(folder,ignore_errors=True)
+
 if __name__=="__main__": main()
