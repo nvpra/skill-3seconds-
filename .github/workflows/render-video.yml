@@ -1,11 +1,6 @@
 name: Render MP4 on GitHub
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "output/**"
-      - ".github/workflows/render-video.yml"
   workflow_dispatch:
 
 permissions:
