@@ -13,11 +13,11 @@ Skill untuk membuat video animasi vertikal dari brief + narasi AI + TTS pria Ind
 - `vo.mp3`: opsional; jika tidak disediakan, dibuat otomatis
 
 ## TTS otomatis
-Menggunakan Microsoft Edge TTS dengan suara pria Indonesia **ArdiNeural (id-ID-ArdiNeural)**. Tidak memerlukan API key atau kredit API, tetapi perlu koneksi internet.
+Menggunakan Microsoft Edge TTS dengan suara pria Indonesia **ArdiNeural (id-ID-ArdiNeural)**. Tidak memerlukan API key atau kredit API. Jika Edge TTS gagal karena internet, script otomatis mencoba eSpeak bahasa Indonesia (suara cadangan lebih sederhana dan dapat berjalan offline).
 
 ## Instalasi di Termux
 ```bash
-pkg install python ffmpeg
+pkg install python ffmpeg espeak-ng
 pip install pillow edge-tts
 ```
 
