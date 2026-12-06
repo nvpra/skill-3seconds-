@@ -15,7 +15,7 @@ Status: preparation blocked by source-art limitations. No animation code changed
 ## Layer-preparation findings
 - The complete front/side/back and pose images are useful as finished 2D pose sprites.
 - The six expression portraits are suitable candidates for whole-face expression swaps after scale/framing checks.
-- The numbered eye, eyebrow, mouth and hand crops are useful source material, but visual inspection shows brown-toned image backgrounds around the components. Transparency/alpha must be technically verified before compositing; do not assume they are transparent.
+- The 37 numbered PNG components were inspected at the PNG-header level: all are RGBA PNGs (color type 6) and therefore contain an alpha channel. This confirms alpha-channel support, **not** that every background pixel is transparent or that edges are halo-free; pixel-level alpha/background inspection is still required before compositing.
 - The 37 numbered components do not provide a complete, independently separated body. There are no reliable shoulder, elbow, wrist, hip, knee or ankle pivot coordinates.
 - The source package is not a layered PSD/Krita project and does not include a bone/skeleton rig.
 
