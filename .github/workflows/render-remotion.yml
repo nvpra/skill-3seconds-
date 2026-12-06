@@ -46,6 +46,8 @@ jobs:
           fi
       - name: Prepare scene timing
         run: node scripts/make-props.mjs
+      - name: Generate music and sound effects
+        run: python scripts/create-audio.py
       - name: Render MP4
         run: npm run render
       - name: Verify MP4
