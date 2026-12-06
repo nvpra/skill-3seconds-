@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 
-const lines = fs.readFileSync('brief.txt', 'utf8').split(/\\r?\\n/).map(s => s.trim()).filter(Boolean);
+const lines = fs.readFileSync('brief.txt', 'utf8').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
 if (!lines.length) throw new Error('brief.txt kosong');
 const duration = Number(execFileSync('ffprobe', ['-v','error','-show_entries','format=duration','-of','csv=p=0','public/voice.mp3'], {encoding:'utf8'}).trim());
 if (!Number.isFinite(duration) || duration <= 0) throw new Error('Durasi voice.mp3 tidak valid');
