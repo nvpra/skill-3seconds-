@@ -12,7 +12,7 @@ on:
       - ".github/workflows/render-remotion.yml"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: remotion-render-test
   cancel-in-progress: false
@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -48,14 +50,33 @@ jobs:
         run: node scripts/make-props.mjs
       - name: Generate music and sound effects
         run: python scripts/create-audio.py
-      - name: Render MP4
-        run: npm run render
-      - name: Verify MP4
+      - name: Render MP4 to temporary location
         run: |
-          ffprobe -v error -show_entries format=duration,size:stream=width,height -of default=noprint_wrappers=1 out/otak-duit.mp4
+          npm run render
+          test -s out/otak-duit.mp4
+          cp out/otak-duit.mp4 /tmp/OTAK-DUIT-Remotion.mp4
+      - name: Verify temporary MP4
+        run: |
+          ffprobe -v error -show_entries format=duration,size:stream=width,height -of default=noprint_wrappers=1 /tmp/OTAK-DUIT-Remotion.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: OTAK-DUIT-Remotion-test
-          path: out/otak-duit.mp4
+          path: /tmp/OTAK-DUIT-Remotion.mp4
           if-no-files-found: error
           retention-days: 7
+      - name: Save verified MP4 to repository safely
+        run: |
+          # Keep the render outside the Git worktree until the branch is synchronized.
+          git fetch origin remotion-migration
+          git rebase origin/remotion-migration
+          mkdir -p output
+          cp /tmp/OTAK-DUIT-Remotion.mp4 output/OTAK-DUIT-Remotion.mp4
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/OTAK-DUIT-Remotion.mp4
+          if ! git diff --cached --quiet; then
+            git commit -m "Save verified Remotion MP4"
+            git push origin HEAD:remotion-migration
+          else
+            echo "MP4 tidak berubah; tidak perlu commit."
+          fi
