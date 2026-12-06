@@ -44,7 +44,6 @@ const SceneLayer: React.FC<{scene:Scene; watermark:string; index:number; mouthLe
   const mouthLevel=mouthLevels[audioFrame] ?? 0;
   const zoom=interpolate(frame,[0,duration],[1,1.025],clamp);
   const words=scene.caption.split(' ');
-  // Angle is selected once for this scene. Never rotate the full composition.
   const shot=scene.angle===1?'left':scene.angle===2?'right':'front';
   const transition=scene.transition || (index===0?'fade':'paper');
   return <AbsoluteFill style={{transform:`scale(${zoom})`}}>
@@ -70,8 +69,13 @@ export const OtakuDuitVideo: React.FC<VideoProps> = ({scenes,watermark,mouthLeve
   return <AbsoluteFill style={{background:colors.navy}}>
     <Audio src={staticFile('voice.mp3')}/>
     <MusicBed/>
-    {scenes.map((scene,i)=><Sequence key={i} from={Math.round(scene.start*fps)} durationInFrames={Math.max(1,Math.round((scene.end-scene.start)*fps))}>
-      <SceneLayer scene={scene} watermark={watermark} index={i} mouthLevels={mouthLevels}/>
-    </Sequence>)}
+    {scenes.map((scene,i)=>{
+      // Derive duration from rounded boundaries so adjacent scenes cannot leave black frame gaps.
+      const from=Math.round(scene.start*fps);
+      const to=Math.round(scene.end*fps);
+      return <Sequence key={i} from={from} durationInFrames={Math.max(1,to-from)}}>
+        <SceneLayer scene={scene} watermark={watermark} index={i} mouthLevels={mouthLevels}/>
+      </Sequence>;
+    })}
   </AbsoluteFill>;
 };
