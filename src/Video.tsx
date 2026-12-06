@@ -34,7 +34,7 @@ const Presenter: React.FC<{angle:number}> = ({angle}) => {
 const SceneLayer: React.FC<{scene:Scene; watermark:string}> = ({scene,watermark}) => {
   const frame=useCurrentFrame();
   const {fps}=useVideoConfig();
-  const local=frame-Math.round(scene.start*fps);
+  const local=frame;
   const fade=interpolate(local,[0,8],[0,1],{extrapolateRight:'clamp'});
   const zoom=interpolate(local,[0,scene.end*fps-scene.start*fps],[1,1.045]);
   const words=scene.caption.split(' ');
