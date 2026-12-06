@@ -2,6 +2,8 @@ import os, math, subprocess, shutil
 from PIL import Image, ImageDraw, ImageFont
 
 W,H,FPS=720,1280,30
+AUDIO_LEVELS=[]
+CAMERA_CUTS=[]
 BASE=os.path.expanduser("~/storage/downloads")
 if os.path.isdir(BASE): os.chdir(BASE)
 
@@ -66,6 +68,49 @@ def prepare_audio():
         return target
     return duration
 
+
+def analyze_audio(path,fps,duration):
+    # Analisis amplitudo per frame untuk sinkronisasi mulut dan jeda kamera.
+    raw=subprocess.run(["ffmpeg","-v","error","-i",path,"-ac","1","-ar","8000","-f","s16le","-"],capture_output=True,check=True).stdout
+    import array
+    samples=array.array("h"); samples.frombytes(raw)
+    if not samples: raise SystemExit("Audio tidak dapat dianalisis.")
+    hop=max(1,8000//fps); levels=[]
+    for start in range(0,len(samples),hop):
+        chunk=samples[start:start+hop]
+        if not chunk: break
+        rms=math.sqrt(sum(v*v for v in chunk)/len(chunk))/32768.0
+        levels.append(rms)
+    ordered=sorted(levels)
+    reference=ordered[min(len(ordered)-1,int(len(ordered)*0.90))]
+    reference=max(reference,0.008)
+    levels=[max(0.0,min(1.0,(v/reference-0.07)/0.62)) for v in levels]
+    # Cari jeda suara yang cukup panjang; kamera berpindah saat jeda frasa.
+    cuts=[]; quiet_start=None; last_cut=-3*fps
+    for i,v in enumerate(levels):
+        if v<0.10:
+            if quiet_start is None: quiet_start=i
+        else:
+            if quiet_start is not None and i-quiet_start>=5 and i-last_cut>=int(2.5*fps):
+                cut=i/fps
+                if 0.5<cut<duration-0.5:
+                    cuts.append(cut); last_cut=i
+            quiet_start=None
+    # Jika TTS nyaris tanpa jeda, gunakan interval teratur agar sudut tetap bervariasi.
+    if not cuts:
+        cuts=[t for t in (4,8,12,16,20,24,28,32,36,40,44,48,52,56) if t<duration-0.5]
+    return levels,cuts
+
+def audio_level_at(t):
+    if not AUDIO_LEVELS: return 0.35
+    i=max(0,min(len(AUDIO_LEVELS)-1,int(t*FPS)))
+    return AUDIO_LEVELS[i]
+
+def camera_view_at(t):
+    import bisect
+    shot=bisect.bisect_right(CAMERA_CUTS,t)
+    return (0,-1,1)[shot%3]  # depan, serong kiri, serong kanan
+
 def background(t):
     # Studio OTAK DUIT: ruang 2D berlapis dengan lampu bergerak dan properti.
     strip=Image.new("RGB",(1,H)); pix=strip.load()
@@ -116,7 +161,7 @@ def background(t):
         d.ellipse((x,y,x+4,y+4),fill=(120,210,255,75))
     return im
 
-def draw_character(d,t,expression="talk"):
+def draw_character(d,t,expression="talk",view=0,mouth_open=0.35):
     # Presenter OTAK DUIT: bentuk dan kostum konsisten di semua scene.
     bob=int(5*math.sin(t*3.2)); cx,cy=360,710+bob
     sway=math.sin(t*2.4)*9
@@ -144,46 +189,46 @@ def draw_character(d,t,expression="talk"):
         d.line((cx+84,cy+140,cx+145,cy+190-sway-lift),fill=skin,width=25)
         d.ellipse((cx-160,cy+184+sway-lift,cx-132,cy+212+sway-lift),fill=skin)
         d.ellipse((cx+132,cy+176-sway-lift,cx+160,cy+204-sway-lift),fill=skin)
-    # head and hair
-    d.ellipse((cx-112,cy-115,cx+112,cy+112),fill=(255,247,232),outline=(8,8,20),width=7)
+    # Kepala 3/4: kamera depan, serong kiri, dan serong kanan.
+    face_cx=cx+view*10
+    head_w=112-abs(view)*8
+    d.ellipse((face_cx-head_w,cy-115,face_cx+head_w,cy+112),fill=(255,247,232),outline=(8,8,20),width=7)
     for x,top in [(-92,-105),(-68,-145),(-34,-157),(0,-148),(34,-158),(68,-142),(94,-105)]:
-        d.polygon([(cx+x-22,cy-70),(cx+x,cy+top),(cx+x+23,cy-70)],fill=hair,outline=(25,13,18))
-    # brows and eyes respond to emotion
+        d.polygon([(face_cx+x-22,cy-70),(face_cx+x,cy+top),(face_cx+x+23,cy-70)],fill=hair,outline=(25,13,18))
+    # Hidung dan telinga memberi petunjuk arah pandang 3/4.
+    if view:
+        near=1 if view>0 else -1
+        d.ellipse((face_cx+near*(head_w-8)-7,cy-8,face_cx+near*(head_w+8)+7,cy+35),fill=skin,outline=(8,8,20),width=3)
+        d.line((face_cx+view*8,cy+8,face_cx+view*17,cy+35,face_cx+view*8,cy+39),fill=(180,120,105),width=4)
+    else:
+        d.line((face_cx,cy+3,face_cx-4,cy+31,face_cx+5,cy+34),fill=(180,120,105),width=3)
+    # Alis dan mata menyesuaikan perspektif; mata jauh dibuat lebih sempit.
     if expression=="sad":
-        d.line((cx-67,cy-30,cx-28,cy-42),fill=(35,22,18),width=8)
-        d.line((cx+28,cy-42,cx+67,cy-30),fill=(35,22,18),width=8)
+        d.line((face_cx-67,cy-30,face_cx-28,cy-42),fill=(35,22,18),width=8)
+        d.line((face_cx+28,cy-42,face_cx+67,cy-30),fill=(35,22,18),width=8)
     elif expression=="surprised":
-        d.arc((cx-68,cy-44,cx-20,cy-4),180,350,fill=(35,22,18),width=7)
-        d.arc((cx+20,cy-44,cx+68,cy-4),190,360,fill=(35,22,18),width=7)
+        d.arc((face_cx-68,cy-44,face_cx-20,cy-4),180,350,fill=(35,22,18),width=7)
+        d.arc((face_cx+20,cy-44,face_cx+68,cy-4),190,360,fill=(35,22,18),width=7)
     else:
-        d.line((cx-65,cy-27,cx-25,cy-23),fill=(35,22,18),width=7)
-        d.line((cx+25,cy-23,cx+65,cy-27),fill=(35,22,18),width=7)
-    # eyes with occasional blink
+        d.line((face_cx-65,cy-27,face_cx-25,cy-23),fill=(35,22,18),width=7)
+        d.line((face_cx+25,cy-23,face_cx+65,cy-27),fill=(35,22,18),width=7)
     blink=(int(t*2.1)%7==0 and (t*2.1)%1<0.12)
+    far_scale=0.62 if view else 1.0
     if blink:
-        d.line((cx-55,cy+1,cx-27,cy+1),fill=(20,20,25),width=7)
-        d.line((cx+27,cy+1,cx+55,cy+1),fill=(20,20,25),width=7)
+        d.line((face_cx-55,cy+1,face_cx-27,cy+1),fill=(20,20,25),width=7)
+        d.line((face_cx+27,cy+1,face_cx+55,cy+1),fill=(20,20,25),width=7)
     else:
-        d.ellipse((cx-51,cy-7,cx-29,cy+13),fill=(20,20,25))
-        d.ellipse((cx+29,cy-7,cx+51,cy+13),fill=(20,20,25))
-        d.ellipse((cx-45,cy-4,cx-39,cy+2),fill=WHITE)
-        d.ellipse((cx+35,cy-4,cx+41,cy+2),fill=WHITE)
-    # mouth shapes
-    if expression=="happy":
-        d.arc((cx-43,cy+15,cx+43,cy+83),5,175,fill=(105,22,35),width=9)
-        d.ellipse((cx-78,cy+30,cx-47,cy+48),fill=(255,160,165))
-        d.ellipse((cx+47,cy+30,cx+78,cy+48),fill=(255,160,165))
-    elif expression=="sad":
-        d.arc((cx-32,cy+48,cx+32,cy+92),185,355,fill=(105,22,35),width=8)
-    elif expression=="surprised":
-        d.ellipse((cx-17,cy+34,cx+17,cy+79),fill=(75,12,25))
-    elif expression=="serious":
-        d.line((cx-25,cy+58,cx+25,cy+58),fill=(90,18,28),width=8)
-    elif expression=="thinking":
-        d.ellipse((cx-12,cy+37,cx+12,cy+70),fill=(90,18,28))
-    else:
-        mouth=8+int(15*abs(math.sin(t*8)))
-        d.ellipse((cx-17,cy+34,cx+17,cy+34+mouth),fill=(75,12,25))
+        left_w=22*(far_scale if view>0 else 1.0)
+        right_w=22*(far_scale if view<0 else 1.0)
+        d.ellipse((face_cx-40-left_w/2,cy-7,face_cx-40+left_w/2,cy+13),fill=(20,20,25))
+        d.ellipse((face_cx+40-right_w/2,cy-7,face_cx+40+right_w/2,cy+13),fill=(20,20,25))
+        d.ellipse((face_cx-45,cy-4,face_cx-39,cy+2),fill=WHITE)
+        d.ellipse((face_cx+35,cy-4,face_cx+41,cy+2),fill=WHITE)
+    # Bukaan mulut mengikuti amplitudo audio pada setiap frame.
+    opening=5+int(25*max(0.0,min(1.0,mouth_open)))
+    d.ellipse((face_cx-17,cy+43,face_cx+17,cy+43+opening),fill=(75,12,25))
+    if mouth_open>0.58:
+        d.arc((face_cx-12,cy+49,face_cx+12,cy+43+opening-2),0,180,fill=(255,130,140),width=3)
 
 def overlay_card(im,idx,progress):
     # Ilustrasi edukasi vektor unik untuk setiap adegan.
@@ -284,7 +329,7 @@ def make_frame(caption,t,idx,total,scene_count,scene_id=None):
     d.ellipse((562,850,618,925),fill=(35,37,48),outline=(200,205,225),width=4)
     # keyboard
     d.rounded_rectangle((275,1012,460,1044),radius=7,fill=(24,25,35),outline=(220,220,230),width=2)
-    draw_character(d,t,["talk","serious","thinking","surprised","happy","sad"][scene_id%6])
+    draw_character(d,t,["talk","serious","thinking","surprised","happy","sad"][scene_id%6],camera_view_at(t),audio_level_at(t))
     d=ImageDraw.Draw(im)
     # Subtitle scene-timed: progressive reveal, keyword highlight, safe-area layout.
     scene_duration=max(0.5,(total/FPS)/max(1,scene_count))
@@ -335,6 +380,9 @@ def main():
     if not scenes: raise SystemExit("brief.txt kosong.")
     voice()
     duration=prepare_audio()
+    global AUDIO_LEVELS,CAMERA_CUTS
+    AUDIO_LEVELS,CAMERA_CUTS=analyze_audio("vo_final.mp3",FPS,duration)
+    print("Audio sync:",len(AUDIO_LEVELS),"frame levels; camera cuts:",CAMERA_CUTS)
     total=max(1,round(duration*FPS))
     folder="frames_milmo"; shutil.rmtree(folder,ignore_errors=True); os.makedirs(folder)
     try:
