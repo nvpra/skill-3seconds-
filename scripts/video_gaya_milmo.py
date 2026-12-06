@@ -232,6 +232,29 @@ def make_frame(caption,t,idx,total,scene_count,scene_id=None):
     d.rectangle((0,H-12,int(W*(idx+1)/max(1,scene_count)),H),fill=YELLOW)
     watermark=os.environ.get("WATERMARK","OTAK DUIT")
     d.text((W-205,28),watermark,font=font(20,True),fill=(255,255,255,210))
+    # Kamera dinamis: zoom halus dan pan bergantian, tetap menjaga kanvas 9:16.
+    scene_duration=max(0.5,(total/FPS)/max(1,scene_count))
+    phase=(t % scene_duration)/scene_duration
+    zoom=1.0+0.075*(0.5-0.5*math.cos(2*math.pi*phase))
+    sw,sh=int(W*zoom),int(H*zoom)
+    enlarged=im.resize((sw,sh),Image.Resampling.LANCZOS)
+    max_x,max_y=sw-W,sh-H
+    pattern=scene_id%4
+    if pattern==0:
+        ox=int(max_x*phase); oy=int(max_y*0.35)
+    elif pattern==1:
+        ox=int(max_x*(1-phase)); oy=int(max_y*0.55)
+    elif pattern==2:
+        ox=int(max_x*0.5); oy=int(max_y*phase)
+    else:
+        ox=int(max_x*(0.5+0.5*math.sin(phase*math.pi))); oy=int(max_y*0.5)
+    im=enlarged.crop((ox,oy,ox+W,oy+H))
+    # Fade singkat di awal dan akhir tiap adegan sebagai transisi lembut.
+    edge=min(phase,1-phase)
+    fade=max(0.0,min(1.0,edge/0.10))
+    if fade<1:
+        veil=Image.new("RGB",(W,H),(4,5,18))
+        im=Image.blend(veil,im,fade)
     return im
 
 def main():
