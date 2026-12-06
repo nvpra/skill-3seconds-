@@ -79,3 +79,10 @@ Paket ini mengadaptasi alur dan prinsip dari [papercut-explainer](https://github
 
 
 Skill tambahan efek visual, transisi, dan sound design: `skills/3seconds-effects/SKILL.md`, `skills/3seconds-transitions/SKILL.md`, `skills/3seconds-sound-design/SKILL.md`.
+
+### Skill tambahan yang baru disalin
+- Storytelling — `skills/3seconds-storytelling/SKILL.md`
+- Frame planning — `skills/3seconds-frame-planning/SKILL.md`
+- Asset design — `skills/3seconds-assets/SKILL.md`
+
+Ketiganya merupakan adaptasi panduan Papercut Explainer untuk renderer Python/Pillow/FFmpeg; bukan penyalinan library Remotion atau aset berat.
