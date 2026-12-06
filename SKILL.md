@@ -74,3 +74,7 @@ Referensi visual, kamera, audio, dan QA ada di `skills/3seconds-production/refer
 - `skills/3seconds-effects/SKILL.md` — efek visual dan kedalaman.
 - `skills/3seconds-transitions/SKILL.md` — transisi scene/kamera.
 - `skills/3seconds-sound-design/SKILL.md` — efek suara dan mixing.
+
+- `skills/3seconds-storytelling/SKILL.md` — struktur cerita, metafora visual, dan akurasi.
+- `skills/3seconds-frame-planning/SKILL.md` — rencana per-frame, timing, angle, dan transisi.
+- `skills/3seconds-assets/SKILL.md` — konsistensi karakter, background, properti, dan aset.
