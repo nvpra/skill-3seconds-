@@ -44,27 +44,53 @@ def voice():
     raise SystemExit("TTS gagal. Pasang edge-tts atau espeak-ng.")
 
 def background(t):
-    im=Image.new("RGB",(W,H)); p=im.load()
+    # Studio OTAK DUIT: ruang 2D berlapis dengan lampu bergerak dan properti.
+    strip=Image.new("RGB",(1,H)); pix=strip.load()
     for y in range(H):
         q=y/H
-        c=tuple(int(NAVY[k]*(1-q)+BLUE[k]*q) for k in range(3))
-        for x in range(W): p[x,y]=c
-    d=ImageDraw.Draw(im,"RGBA")
-    # Neon studio frame and wall panels
-    d.rectangle((0,0,W,14),fill=(0,0,0,90))
-    d.line((0,390,W,390),fill=(239,72,220,210),width=5)
-    d.line((0,397,W,397),fill=(60,220,255,100),width=2)
+        pix[0,y]=tuple(int(NAVY[k]*(1-q)+BLUE[k]*q) for k in range(3))
+    im=strip.resize((W,H)); d=ImageDraw.Draw(im,"RGBA")
+    pulse=int(18+10*(0.5+0.5*math.sin(t*1.7)))
+    # ceiling and side wall panels
+    d.rectangle((0,0,W,170),fill=(5,7,25,170))
+    d.polygon([(0,0),(245,0),(80,390),(0,390)],fill=(33,42,105,95))
+    d.polygon([(720,0),(490,0),(640,390),(720,390)],fill=(85,35,125,80))
+    # ceiling neon strips with gentle pulse
+    d.line((45,72,675,72),fill=(80,220,255,pulse+90),width=5)
+    d.line((75,88,645,88),fill=(225,75,220,pulse+80),width=2)
+    # acoustic wall panels
     for x in range(28,710,92):
-        d.polygon([(x,245),(x+26,230),(x+52,245),(x+52,275),(x+26,290),(x,275)],outline=(120,150,255,80),width=3)
-    # shelf
-    d.rectangle((20,440,255,456),fill=(20,17,50,255))
-    for x,col in [(38,(65,210,160,255)),(92,(236,208,70,255)),(150,(95,150,245,255))]:
-        d.rounded_rectangle((x,395,x+35,440),radius=7,fill=col)
-    d.ellipse((184,385,225,430),fill=(80,190,150,255))
-    # window
-    d.rounded_rectangle((560,430,690,610),radius=8,fill=(10,15,45,255),outline=(190,190,255,220),width=5)
-    d.line((625,435,625,605),fill=(190,190,255,180),width=3)
-    d.line((565,520,685,520),fill=(190,190,255,180),width=3)
+        d.rounded_rectangle((x,210,x+54,340),radius=8,fill=(8,12,46,145),outline=(125,145,255,90),width=3)
+        d.line((x+12,230,x+12,320),fill=(85,100,190,70),width=3)
+        d.line((x+27,230,x+27,320),fill=(85,100,190,70),width=3)
+    # center neon brand sign
+    d.rounded_rectangle((245,120,475,195),radius=16,fill=(5,8,28,190),outline=(239,255,55,210),width=3)
+    d.text((275,140),"OTAK DUIT",font=font(31,True),fill=(239,255,55,255),stroke_width=1,stroke_fill=(20,20,20,255))
+    # back wall glowing horizon
+    d.line((0,390,W,390),fill=(239,72,220,210),width=5)
+    d.line((0,398,W,398),fill=(60,220,255,140),width=2)
+    # left shelf and books
+    d.rounded_rectangle((18,440,250,458),radius=5,fill=(17,15,48,255),outline=(100,115,190,180),width=2)
+    for x,col,h in [(35,(65,210,160,255),48),(76,(236,208,70,255),62),(119,(95,150,245,255),42),(162,(230,105,165,255),56)]:
+        d.rounded_rectangle((x,458-h,x+28,440),radius=4,fill=col)
+    d.ellipse((195,408,231,444),fill=(80,190,150,255))
+    d.line((213,438,213,405),fill=(45,145,95,255),width=5)
+    # right studio window, skyline and crossbars
+    d.rounded_rectangle((550,420,700,620),radius=10,fill=(9,15,48,255),outline=(150,180,255,230),width=5)
+    for x in [570,600,635,666]:
+        h=40+int(35*abs(math.sin(x)))
+        d.rectangle((x,580-h,x+18,580),fill=(50,75,140,170))
+    d.line((625,425,625,615),fill=(190,205,255,180),width=3)
+    d.line((555,520,695,520),fill=(190,205,255,180),width=3)
+    # small plant in front of window
+    d.rectangle((670,605,699,632),fill=(120,70,48,255))
+    d.ellipse((655,570,683,615),fill=(50,170,110,230))
+    d.ellipse((679,555,706,608),fill=(55,190,125,230))
+    # floor reflection and ambient floating specks
+    d.rectangle((0,635,W,650),fill=(20,22,65,130))
+    for i in range(9):
+        x=(i*91+int(t*13))%W; y=180+(i*47)%430
+        d.ellipse((x,y,x+4,y+4),fill=(120,210,255,75))
     return im
 
 def draw_character(d,t,expression="talk"):
