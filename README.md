@@ -42,3 +42,6 @@ Render uji 1 menit: Cara Bahagia Tanpa Harus Menunggu Hidup Sempurna.
 
 
 <!-- Render pipeline refresh: MP4 save step is now conflict-safe. -->
+
+
+<!-- Stage 4 camera motion render trigger -->
