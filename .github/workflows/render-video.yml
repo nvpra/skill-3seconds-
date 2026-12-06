@@ -48,6 +48,24 @@ jobs:
           # Jangan ubah file output yang dilacak Git sebelum rebase.
           cp video_gaya_milmo.mp4 /tmp/OTAK-DUIT-Cara-Bahagia.mp4
 
+      - name: Upload MP4 backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OTAK-DUIT-Cara-Bahagia
+          path: /tmp/OTAK-DUIT-Cara-Bahagia.mp4
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Add render details to summary
+        run: |
+          DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/OTAK-DUIT-Cara-Bahagia.mp4)
+          SIZE=$(stat -c%s /tmp/OTAK-DUIT-Cara-Bahagia.mp4)
+          echo "## Render OTAK DUIT" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Status: MP4 lolos pemeriksaan ffprobe" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Durasi: ${DURATION} detik" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Ukuran: ${SIZE} byte" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Cadangan: artefak GitHub disimpan 7 hari" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Save MP4 to repository
         run: |
           # Sinkronkan branch saat working tree masih bersih, baru salin MP4.
