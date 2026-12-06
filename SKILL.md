@@ -70,3 +70,7 @@ Gunakan skill modular berikut sesuai tahap:
 - `skills/3seconds-qa/SKILL.md` — pemeriksaan hasil dan perbaikan.
 
 Referensi visual, kamera, audio, dan QA ada di `skills/3seconds-production/references/`. Gunakan sebagai panduan adaptasi; jangan mengganti renderer Python yang sudah ada dengan Remotion.
+
+- `skills/3seconds-effects/SKILL.md` — efek visual dan kedalaman.
+- `skills/3seconds-transitions/SKILL.md` — transisi scene/kamera.
+- `skills/3seconds-sound-design/SKILL.md` — efek suara dan mixing.
