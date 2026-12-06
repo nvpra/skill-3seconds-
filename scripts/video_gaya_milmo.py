@@ -284,8 +284,18 @@ def make_frame(caption,t,idx,total,scene_count,scene_id=None):
     # progress bar and watermark
     d.rectangle((0,H-12,W,H),fill=(8,8,20))
     d.rectangle((0,H-12,int(W*(idx+1)/max(1,scene_count)),H),fill=YELLOW)
+    # Identitas brand OTAK DUIT: badge kontras, ikon otak sederhana, dan tagline.
     watermark=os.environ.get("WATERMARK","OTAK DUIT")
-    d.text((W-205,28),watermark,font=font(20,True),fill=(255,255,255,210))
+    badge_w=230
+    bx,by=W-badge_w-22,24
+    d.rounded_rectangle((bx,by,bx+badge_w,by+72),radius=18,fill=(5,8,27,220),outline=(239,255,55,235),width=3)
+    # Ikon otak geometris kuning agar tetap terbaca pada layar kecil.
+    d.ellipse((bx+12,by+13,bx+56,by+57),fill=(239,255,55,255))
+    d.arc((bx+19,by+19,bx+37,by+47),185,355,fill=(15,20,55,255),width=3)
+    d.arc((bx+30,by+19,bx+49,by+47),185,355,fill=(15,20,55,255),width=3)
+    d.line((bx+34,by+20,bx+34,by+49),fill=(15,20,55,255),width=3)
+    d.text((bx+65,by+8),watermark,font=font(19,True),fill=(239,255,55,255),stroke_width=1,stroke_fill=(0,0,0))
+    d.text((bx+66,by+39),"CERDAS MENGELOLA UANG",font=font(9,True),fill=(250,250,255,240))
     # Kamera dinamis: zoom halus dan pan bergantian, tetap menjaga kanvas 9:16.
     zoom=1.0+0.075*(0.5-0.5*math.cos(2*math.pi*phase))
     sw,sh=int(W*zoom),int(H*zoom)
