@@ -68,36 +68,73 @@ def background(t):
     return im
 
 def draw_character(d,t,expression="talk"):
-    bob=int(5*math.sin(t*4)); cx,cy=360,710+bob
-    # body and neck
-    d.rounded_rectangle((cx-105,cy+95,cx+105,cy+350),radius=34,fill=(24,104,205),outline=(8,8,20),width=7)
-    d.text((cx-57,cy+195),"MILMO",font=font( thirty:=30,True),fill=WHITE,stroke_width=1,stroke_fill=(10,20,60))
-    d.rectangle((cx-28,cy+65,cx+28,cy+120),fill=(245,215,190))
-    # arms, simple animated gestures
-    swing=math.sin(t*3)*22
-    d.line((cx-82,cy+135,cx-145,cy+195+swing),fill=(250,225,205),width=24)
-    d.line((cx+82,cy+135,cx+145,cy+190-swing),fill=(250,225,205),width=24)
-    d.ellipse((cx-158,cy+180+swing,cx-132,cy+208+swing),fill=(250,225,205))
-    d.ellipse((cx+132,cy+176-swing,cx+158,cy+204-swing),fill=(250,225,205))
-    # head
-    d.ellipse((cx-112,cy-115,cx+112,cy+112),fill=(255,247,232),outline=(8,8,20),width=7)
-    # spiky brown hair
-    for x,top in [(-92,-105),(-68,-145),(-34,-157),(0,-148),(34,-158),(68,-142),(94,-105)]:
-        d.polygon([(cx+x-22,cy-70),(cx+x,cy+top),(cx+x+23,cy-70)],fill=(115,58,28),outline=(25,13,18))
-    # eyebrows and eyes
-    d.line((cx-65,cy-25,cx-25,cy-20),fill=(20,20,25),width=7)
-    d.line((cx+25,cy-20,cx+65,cy-25),fill=(20,20,25),width=7)
-    d.line((cx-53,cy-2,cx-28,cy-2),fill=(10,10,15),width=8)
-    d.line((cx+28,cy-2,cx+53,cy-2),fill=(10,10,15),width=8)
-    if expression=="happy":
-        d.arc((cx-35,cy+18,cx+35,cy+75),0,180,fill=(90,20,30),width=8)
-        d.ellipse((cx-76,cy+28,cx-45,cy+45),fill=(255,145,155))
-        d.ellipse((cx+45,cy+28,cx+76,cy+45),fill=(255,145,155))
+    # Presenter OTAK DUIT: bentuk dan kostum konsisten di semua scene.
+    bob=int(5*math.sin(t*3.2)); cx,cy=360,710+bob
+    sway=math.sin(t*2.4)*9
+    skin=(250,224,202); hair=(105,53,29); shirt=(22,30,48); yellow=(239,255,55)
+    # torso / hoodie
+    d.rounded_rectangle((cx-112,cy+92,cx+112,cy+360),radius=38,fill=shirt,outline=(8,8,20),width=7)
+    d.line((cx,cy+118,cx,cy+330),fill=(85,95,120),width=3)
+    d.text((cx-73,cy+208),"OTAK DUIT",font=font(25,True),fill=yellow,stroke_width=1,stroke_fill=(0,0,0))
+    # neck
+    d.rounded_rectangle((cx-28,cy+66,cx+28,cy+130),radius=12,fill=skin)
+    # animated arms / hands: gesture changes with expression
+    if expression=="thinking":
+        d.line((cx-84,cy+140,cx-142,cy+206+sway),fill=skin,width=25)
+        d.line((cx+84,cy+140,cx+54,cy+68),fill=skin,width=25)
+        d.ellipse((cx+37,cy+48,cx+70,cy+82),fill=skin)
+        d.line((cx+52,cy+73,cx+79,cy+42),fill=skin,width=13)
     elif expression=="surprised":
-        d.ellipse((cx-17,cy+30,cx+17,cy+76),fill=(50,15,25))
+        d.line((cx-84,cy+140,cx-145,cy+115-sway),fill=skin,width=25)
+        d.line((cx+84,cy+140,cx+145,cy+115+sway),fill=skin,width=25)
+        d.ellipse((cx-160,cy+97-sway,cx-132,cy+127-sway),fill=skin)
+        d.ellipse((cx+132,cy+97+sway,cx+160,cy+127+sway),fill=skin)
     else:
-        mouth=10+int(13*abs(math.sin(t*9)))
-        d.ellipse((cx-17,cy+32,cx+17,cy+32+mouth),fill=(60,12,24))
+        lift=22 if expression=="happy" else 0
+        d.line((cx-84,cy+140,cx-145,cy+198+sway-lift),fill=skin,width=25)
+        d.line((cx+84,cy+140,cx+145,cy+190-sway-lift),fill=skin,width=25)
+        d.ellipse((cx-160,cy+184+sway-lift,cx-132,cy+212+sway-lift),fill=skin)
+        d.ellipse((cx+132,cy+176-sway-lift,cx+160,cy+204-sway-lift),fill=skin)
+    # head and hair
+    d.ellipse((cx-112,cy-115,cx+112,cy+112),fill=(255,247,232),outline=(8,8,20),width=7)
+    for x,top in [(-92,-105),(-68,-145),(-34,-157),(0,-148),(34,-158),(68,-142),(94,-105)]:
+        d.polygon([(cx+x-22,cy-70),(cx+x,cy+top),(cx+x+23,cy-70)],fill=hair,outline=(25,13,18))
+    # brows and eyes respond to emotion
+    if expression=="sad":
+        d.line((cx-67,cy-30,cx-28,cy-42),fill=(35,22,18),width=8)
+        d.line((cx+28,cy-42,cx+67,cy-30),fill=(35,22,18),width=8)
+    elif expression=="surprised":
+        d.arc((cx-68,cy-44,cx-20,cy-4),180,350,fill=(35,22,18),width=7)
+        d.arc((cx+20,cy-44,cx+68,cy-4),190,360,fill=(35,22,18),width=7)
+    else:
+        d.line((cx-65,cy-27,cx-25,cy-23),fill=(35,22,18),width=7)
+        d.line((cx+25,cy-23,cx+65,cy-27),fill=(35,22,18),width=7)
+    # eyes with occasional blink
+    blink=(int(t*2.1)%7==0 and (t*2.1)%1<0.12)
+    if blink:
+        d.line((cx-55,cy+1,cx-27,cy+1),fill=(20,20,25),width=7)
+        d.line((cx+27,cy+1,cx+55,cy+1),fill=(20,20,25),width=7)
+    else:
+        d.ellipse((cx-51,cy-7,cx-29,cy+13),fill=(20,20,25))
+        d.ellipse((cx+29,cy-7,cx+51,cy+13),fill=(20,20,25))
+        d.ellipse((cx-45,cy-4,cx-39,cy+2),fill=WHITE)
+        d.ellipse((cx+35,cy-4,cx+41,cy+2),fill=WHITE)
+    # mouth shapes
+    if expression=="happy":
+        d.arc((cx-43,cy+15,cx+43,cy+83),5,175,fill=(105,22,35),width=9)
+        d.ellipse((cx-78,cy+30,cx-47,cy+48),fill=(255,160,165))
+        d.ellipse((cx+47,cy+30,cx+78,cy+48),fill=(255,160,165))
+    elif expression=="sad":
+        d.arc((cx-32,cy+48,cx+32,cy+92),185,355,fill=(105,22,35),width=8)
+    elif expression=="surprised":
+        d.ellipse((cx-17,cy+34,cx+17,cy+79),fill=(75,12,25))
+    elif expression=="serious":
+        d.line((cx-25,cy+58,cx+25,cy+58),fill=(90,18,28),width=8)
+    elif expression=="thinking":
+        d.ellipse((cx-12,cy+37,cx+12,cy+70),fill=(90,18,28))
+    else:
+        mouth=8+int(15*abs(math.sin(t*8)))
+        d.ellipse((cx-17,cy+34,cx+17,cy+34+mouth),fill=(75,12,25))
 
 def overlay_card(im,idx,progress):
     path=f"assets/scene_{idx+1:02d}.png"
@@ -126,7 +163,7 @@ def make_frame(caption,t,idx,total,scene_count):
     d.ellipse((562,850,618,925),fill=(35,37,48),outline=(200,205,225),width=4)
     # keyboard
     d.rounded_rectangle((275,1012,460,1044),radius=7,fill=(24,25,35),outline=(220,220,230),width=2)
-    draw_character(d,t,"happy" if idx%5==4 else "talk")
+    draw_character(d,t,["talk","serious","thinking","surprised","happy","sad"][idx%6])
     im=overlay_card(im,idx,(t*FPS)%FPS/FPS)
     d=ImageDraw.Draw(im)
     # Caption panel, alternating yellow/white emphasis
