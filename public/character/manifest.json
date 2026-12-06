@@ -1,0 +1,530 @@
+{
+  "source": "a_clean_high_resolution_character_asset_sheet_on.png",
+  "canvas": [
+    1536,
+    1024
+  ],
+  "note": "Crops from generated sprite atlas; these are image sprites, not a rigged skeleton. Component sprites are separate images only.",
+  "assets": [
+    {
+      "file": "turnaround-front.png",
+      "kind": "character_sprite",
+      "source_bbox": [
+        36,
+        9,
+        186,
+        469
+      ]
+    },
+    {
+      "file": "turnaround-front-thumbs-up.png",
+      "kind": "character_sprite",
+      "source_bbox": [
+        247,
+        8,
+        175,
+        470
+      ]
+    },
+    {
+      "file": "turnaround-side.png",
+      "kind": "character_sprite",
+      "source_bbox": [
+        460,
+        12,
+        139,
+        466
+      ]
+    },
+    {
+      "file": "turnaround-back.png",
+      "kind": "character_sprite",
+      "source_bbox": [
+        634,
+        10,
+        159,
+        468
+      ]
+    },
+    {
+      "file": "expression-neutral.png",
+      "kind": "character_sprite",
+      "source_bbox": [
+        829,
+        8,
+        203,
+        203
+      ]
+    },
+    {
+      "file": "expression-happy.png",
+      "kind": "character_sprite",
+      "source_bbox": [
+        1054,
+        6,
+        207,
+        206
+      ]
+    },
+    {
+      "file": "expression-surprised.png",
+      "kind": "character_sprite",
+      "source_bbox": [
+        1289,
+        7,
+        209,
+        205
+      ]
+    },
+    {
+      "file": "expression-angry.png",
+      "kind": "character_sprite",
+      "source_bbox": [
+        825,
+        218,
+        205,
+        210
+      ]
+    },
+    {
+      "file": "expression-wink.png",
+      "kind": "character_sprite",
+      "source_bbox": [
+        1051,
+        218,
+        208,
+        211
+      ]
+    },
+    {
+      "file": "expression-shout.png",
+      "kind": "character_sprite",
+      "source_bbox": [
+        1290,
+        219,
+        206,
+        211
+      ]
+    },
+    {
+      "file": "pose-cheer.png",
+      "kind": "character_sprite",
+      "source_bbox": [
+        28,
+        505,
+        191,
+        508
+      ]
+    },
+    {
+      "file": "pose-point.png",
+      "kind": "character_sprite",
+      "source_bbox": [
+        212,
+        505,
+        193,
+        493
+      ]
+    },
+    {
+      "file": "pose-present.png",
+      "kind": "character_sprite",
+      "source_bbox": [
+        413,
+        505,
+        187,
+        481
+      ]
+    },
+    {
+      "file": "pose-laptop.png",
+      "kind": "character_sprite",
+      "source_bbox": [
+        597,
+        503,
+        170,
+        480
+      ]
+    },
+    {
+      "file": "pose-thinking.png",
+      "kind": "character_sprite",
+      "source_bbox": [
+        767,
+        510,
+        158,
+        470
+      ]
+    },
+    {
+      "file": "part-00.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        904,
+        448,
+        55,
+        22
+      ]
+    },
+    {
+      "file": "part-01.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        906,
+        467,
+        47,
+        47
+      ]
+    },
+    {
+      "file": "part-02.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        980,
+        469,
+        44,
+        46
+      ]
+    },
+    {
+      "file": "part-03.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1115,
+        479,
+        38,
+        41
+      ]
+    },
+    {
+      "file": "part-04.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1175,
+        460,
+        59,
+        33
+      ]
+    },
+    {
+      "file": "part-05.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1247,
+        461,
+        54,
+        29
+      ]
+    },
+    {
+      "file": "part-06.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1391,
+        456,
+        48,
+        23
+      ]
+    },
+    {
+      "file": "part-07.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1398,
+        476,
+        36,
+        42
+      ]
+    },
+    {
+      "file": "part-08.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1458,
+        457,
+        44,
+        61
+      ]
+    },
+    {
+      "file": "part-09.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        985,
+        586,
+        50,
+        40
+      ]
+    },
+    {
+      "file": "part-10.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1142,
+        595,
+        54,
+        35
+      ]
+    },
+    {
+      "file": "part-11.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1176,
+        485,
+        50,
+        35
+      ]
+    },
+    {
+      "file": "part-12.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1221,
+        592,
+        50,
+        39
+      ]
+    },
+    {
+      "file": "part-13.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1253,
+        485,
+        47,
+        35
+      ]
+    },
+    {
+      "file": "part-14.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1295,
+        593,
+        50,
+        24
+      ]
+    },
+    {
+      "file": "part-15.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1331,
+        480,
+        35,
+        39
+      ]
+    },
+    {
+      "file": "part-16.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1334,
+        545,
+        39,
+        20
+      ]
+    },
+    {
+      "file": "part-17.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1362,
+        588,
+        40,
+        65
+      ]
+    },
+    {
+      "file": "part-18.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1414,
+        585,
+        44,
+        70
+      ]
+    },
+    {
+      "file": "part-19.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1474,
+        585,
+        42,
+        62
+      ]
+    },
+    {
+      "file": "part-20.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        953,
+        652,
+        70,
+        63
+      ]
+    },
+    {
+      "file": "part-21.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1060,
+        663,
+        43,
+        66
+      ]
+    },
+    {
+      "file": "part-22.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1064,
+        601,
+        54,
+        23
+      ]
+    },
+    {
+      "file": "part-23.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1149,
+        661,
+        55,
+        75
+      ]
+    },
+    {
+      "file": "part-24.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1230,
+        662,
+        45,
+        76
+      ]
+    },
+    {
+      "file": "part-25.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1304,
+        671,
+        55,
+        45
+      ]
+    },
+    {
+      "file": "part-26.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1381,
+        670,
+        77,
+        60
+      ]
+    },
+    {
+      "file": "part-27.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1471,
+        657,
+        54,
+        71
+      ]
+    },
+    {
+      "file": "part-28.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        930,
+        770,
+        187,
+        240
+      ]
+    },
+    {
+      "file": "part-29.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1105,
+        769,
+        63,
+        74
+      ]
+    },
+    {
+      "file": "part-30.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1135,
+        769,
+        224,
+        242
+      ]
+    },
+    {
+      "file": "part-31.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1300,
+        754,
+        83,
+        118
+      ]
+    },
+    {
+      "file": "part-32.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1384,
+        754,
+        61,
+        117
+      ]
+    },
+    {
+      "file": "part-33.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1461,
+        753,
+        65,
+        81
+      ]
+    },
+    {
+      "file": "part-34.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1317,
+        896,
+        61,
+        65
+      ]
+    },
+    {
+      "file": "part-35.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1389,
+        881,
+        137,
+        124
+      ]
+    },
+    {
+      "file": "part-36.png",
+      "kind": "separated_component_unclassified",
+      "source_bbox": [
+        1455,
+        849,
+        69,
+        92
+      ]
+    }
+  ]
+}
