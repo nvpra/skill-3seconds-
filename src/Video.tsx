@@ -1,0 +1,59 @@
+import React from 'react';
+import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+
+type Scene = {caption: string; start: number; end: number; angle: number};
+export type VideoProps = {scenes: Scene[]; durationSeconds: number; watermark: string};
+export const defaultProps: VideoProps = {
+  scenes: [{caption:'UANG BEKERJA DENGAN CARA YANG PERLU KITA PAHAMI', start:0, end:60, angle:0}],
+  durationSeconds:60,
+  watermark:'OTAK DUIT',
+};
+
+const colors = {yellow:'#efff37', navy:'#0a0c27', white:'#fafaff'};
+const Presenter: React.FC<{angle:number}> = ({angle}) => {
+  const f=useCurrentFrame();
+  const bob=Math.sin(f/9)*5;
+  const mouth=4+Math.abs(Math.sin(f/3.1))*17;
+  return <svg viewBox="0 0 420 600" style={{position:'absolute',width:470,height:670,left:'50%',top:365,transform:`translateX(-50%) perspective(900px) rotateY(${angle===1?'-13deg':angle===2?'13deg':'0deg'}) translateY(${bob}px)`,overflow:'visible'}}>
+    <ellipse cx="210" cy="548" rx="150" ry="22" fill="#000" opacity=".22"/>
+    <path d="M75 315 Q210 265 345 315 L375 580 Q210 630 45 580Z" fill="#161e32" stroke="#070914" strokeWidth="9"/>
+    <path d="M210 330 L210 560" stroke="#64708a" strokeWidth="4"/>
+    <text x="210" y="470" textAnchor="middle" fill={colors.yellow} fontSize="27" fontWeight="900">OTAK DUIT</text>
+    <path d="M170 260 L170 325 M250 260 L250 325" stroke="#f6d9c4" strokeWidth="38" strokeLinecap="round"/>
+    <ellipse cx="210" cy="195" rx="112" ry="130" fill="#f6dfcb" stroke="#080a14" strokeWidth="9"/>
+    <path d="M100 145 Q90 30 170 65 Q210 10 245 65 Q320 38 320 155 L300 116 Q270 82 245 112 Q210 74 180 110 Q145 75 115 145Z" fill="#69391f" stroke="#24130d" strokeWidth="8"/>
+    <path d="M155 178 Q175 166 190 178 M230 178 Q250 166 265 178" stroke="#24130d" strokeWidth="8" fill="none" strokeLinecap="round"/>
+    <ellipse cx="174" cy="198" rx="10" ry="13" fill="#14131a"/><ellipse cx="246" cy="198" rx="10" ry="13" fill="#14131a"/>
+    <path d="M210 202 L201 233 L217 236" stroke="#b87c69" strokeWidth="5" fill="none" strokeLinecap="round"/>
+    <ellipse cx="210" cy="260" rx="19" ry={mouth} fill="#681324"/>
+    <path d="M75 350 Q20 390 58 460" stroke="#f6dfcb" strokeWidth="32" fill="none" strokeLinecap="round"/>
+    <path d="M345 350 Q400 390 362 460" stroke="#f6dfcb" strokeWidth="32" fill="none" strokeLinecap="round"/>
+  </svg>;
+};
+
+const SceneLayer: React.FC<{scene:Scene; watermark:string}> = ({scene,watermark}) => {
+  const frame=useCurrentFrame();
+  const {fps}=useVideoConfig();
+  const local=frame-Math.round(scene.start*fps);
+  const fade=interpolate(local,[0,8],[0,1],{extrapolateRight:'clamp'});
+  const zoom=interpolate(local,[0,scene.end*fps-scene.start*fps],[1,1.045]);
+  const words=scene.caption.split(' ');
+  return <AbsoluteFill style={{opacity:fade,background:'linear-gradient(155deg,#0a0c27 0%,#191e63 56%,#492291 100%)',transform:`scale(${zoom})`}}>
+    <div style={{position:'absolute',inset:'5% 5% auto',height:4,background:'linear-gradient(90deg,#36e0ff,#efff37)',boxShadow:'0 0 18px #36e0ff'}}/>
+    <div style={{position:'absolute',top:105,left:0,right:0,textAlign:'center',fontSize:38,fontWeight:900,color:colors.yellow,textShadow:'0 3px 12px #000'}}>OTAK DUIT</div>
+    <div style={{position:'absolute',top:175,left:'50%',transform:'translateX(-50%)',width:400,height:255,border:'3px solid #65dfff',borderRadius:28,background:'rgba(5,8,30,.8)',boxShadow:'0 14px 40px #050817',display:'flex',alignItems:'center',justifyContent:'center',color:'#efff37',fontSize:36,fontWeight:900,textAlign:'center',padding:22}}>IDE UTAMA<br/>{words.slice(0,3).join(' ')}</div>
+    <Presenter angle={scene.angle}/>
+    <div style={{position:'absolute',bottom:95,left:28,right:28,padding:'22px 20px',borderRadius:22,background:'rgba(4,6,20,.92)',border:'2px solid #7b7ee5',fontSize:43,lineHeight:1.2,fontWeight:900,textAlign:'center',color:colors.white,textShadow:'0 3px 4px #000'}}>{scene.caption}</div>
+    <div style={{position:'absolute',top:28,right:24,padding:'12px 18px',borderRadius:14,border:'2px solid #efff37',background:'#05081b',color:colors.yellow,fontSize:21,fontWeight:900}}>{watermark}</div>
+  </AbsoluteFill>;
+};
+
+export const OtakuDuitVideo: React.FC<VideoProps> = ({scenes,watermark}) => {
+  const {fps}=useVideoConfig();
+  return <AbsoluteFill style={{background:colors.navy}}>
+    <Audio src={staticFile('voice.mp3')}/>
+    {scenes.map((scene,i)=><Sequence key={i} from={Math.round(scene.start*fps)} durationInFrames={Math.max(1,Math.round((scene.end-scene.start)*fps))}>
+      <SceneLayer scene={scene} watermark={watermark}/>
+    </Sequence>)}
+  </AbsoluteFill>;
+};
