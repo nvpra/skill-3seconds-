@@ -6,7 +6,7 @@ import {MusicBed, SceneSfx} from './engines/AudioEngine';
 import {breathe, clamp} from './engines/motion';
 
 type Scene = {caption: string; start: number; end: number; angle: number; transition?: 'fade'|'whip'|'zoom'|'paper'};
-export type VideoProps = {scenes: Scene[]; durationSeconds: number; watermark: string};
+export type VideoProps = {scenes: Scene[]; durationSeconds: number; watermark: string; mouthLevels?: number[]};
 export const defaultProps: VideoProps = {
   scenes: [{caption:'UANG BEKERJA DENGAN CARA YANG PERLU KITA PAHAMI', start:0, end:60, angle:0}],
   durationSeconds:60,
@@ -14,10 +14,10 @@ export const defaultProps: VideoProps = {
 };
 
 const colors = {yellow:'#efff37', navy:'#0a0c27', white:'#fafaff'};
-const Presenter: React.FC<{angle:number}> = ({angle}) => {
+const Presenter: React.FC<{angle:number; mouthLevel:number}> = ({angle,mouthLevel}) => {
   const f=useCurrentFrame();
   const bob=breathe(f, 4, 54);
-  const mouth=4+Math.abs(Math.sin(f/3.1))*17;
+  const mouth=2+Math.max(0,Math.min(1,mouthLevel))*23;
   return <svg viewBox="0 0 420 600" style={{position:'absolute',width:470,height:670,left:'50%',top:365,transform:`translateX(-50%) perspective(900px) rotateY(${angle===1?'-13deg':angle===2?'13deg':'0deg'}) translateY(${bob}px)`,overflow:'visible'}}>
     <ellipse cx="210" cy="548" rx="150" ry="22" fill="#000" opacity=".22"/>
     <path d="M75 315 Q210 265 345 315 L375 580 Q210 630 45 580Z" fill="#161e32" stroke="#070914" strokeWidth="9"/>
@@ -35,7 +35,7 @@ const Presenter: React.FC<{angle:number}> = ({angle}) => {
   </svg>;
 };
 
-const SceneLayer: React.FC<{scene:Scene; watermark:string; index:number}> = ({scene,watermark,index}) => {
+const SceneLayer: React.FC<{scene:Scene; watermark:string; index:number; mouthLevels?:number[]}> = ({scene,watermark,index,mouthLevels=[]}) => {
   const frame=useCurrentFrame();
   const {fps}=useVideoConfig();
   const duration=Math.max(1,(scene.end-scene.start)*fps);
@@ -51,7 +51,7 @@ const SceneLayer: React.FC<{scene:Scene; watermark:string; index:number}> = ({sc
           <div style={{position:'absolute',top:105,left:0,right:0,textAlign:'center',fontSize:38,fontWeight:900,color:colors.yellow,textShadow:'0 3px 12px #000'}}>OTAK DUIT</div>
         </ParallaxLayer>
         <div style={{position:'absolute',top:175,left:'50%',transform:'translateX(-50%)',width:400,height:255,border:'3px solid #65dfff',borderRadius:28,background:'rgba(5,8,30,.8)',boxShadow:'0 14px 40px #050817',display:'flex',alignItems:'center',justifyContent:'center',color:'#efff37',fontSize:36,fontWeight:900,textAlign:'center',padding:22}}>IDE UTAMA<br/>{words.slice(0,3).join(' ')}</div>
-        <Presenter angle={scene.angle}/>
+        <Presenter angle={scene.angle} mouthLevel={mouthLevels[Math.round(scene.start*fps)+frame] ?? 0}/>
         <div style={{position:'absolute',bottom:95,left:28,right:28,padding:'22px 20px',borderRadius:22,background:'rgba(4,6,20,.92)',border:'2px solid #7b7ee5',fontSize:43,lineHeight:1.2,fontWeight:900,textAlign:'center',color:colors.white,textShadow:'0 3px 4px #000'}}>{scene.caption}</div>
         <div style={{position:'absolute',top:28,right:24,padding:'12px 18px',borderRadius:14,border:'2px solid #efff37',background:'#05081b',color:colors.yellow,fontSize:21,fontWeight:900}}>{watermark}</div>
       </CameraEngine>
@@ -60,13 +60,13 @@ const SceneLayer: React.FC<{scene:Scene; watermark:string; index:number}> = ({sc
   </AbsoluteFill>;
 };
 
-export const OtakuDuitVideo: React.FC<VideoProps> = ({scenes,watermark}) => {
+export const OtakuDuitVideo: React.FC<VideoProps> = ({scenes,watermark,mouthLevels=[]}) => {
   const {fps}=useVideoConfig();
   return <AbsoluteFill style={{background:colors.navy}}>
     <Audio src={staticFile('voice.mp3')}/>
     <MusicBed/>
     {scenes.map((scene,i)=><Sequence key={i} from={Math.round(scene.start*fps)} durationInFrames={Math.max(1,Math.round((scene.end-scene.start)*fps))}>
-      <SceneLayer scene={scene} watermark={watermark} index={i}/>
+      <SceneLayer scene={scene} watermark={watermark} index={i} mouthLevels={mouthLevels}/>
     </Sequence>)}
   </AbsoluteFill>;
 };
