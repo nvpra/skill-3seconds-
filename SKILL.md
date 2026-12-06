@@ -56,3 +56,17 @@ Output: `video_gaya_milmo.mp4` di Downloads. Watermark dapat diatur melalui vari
 - Caption hanya diambil dari `brief.txt`.
 - Jangan menghapus input atau MP4 sebelum pengguna mengonfirmasi sudah mengunduh.
 - Jangan menyatakan render berhasil sebelum file MP4 benar-benar ada dan lolos pemeriksaan ffprobe.
+
+
+## Paket skill produksi tambahan
+
+Gunakan skill modular berikut sesuai tahap:
+- `skills/3seconds-strategy/SKILL.md` — strategi/topik dan pesan utama.
+- `skills/3seconds-hook/SKILL.md` — hook pembuka.
+- `skills/3seconds-script/SKILL.md` — naskah dan caption.
+- `skills/3seconds-storyboard/SKILL.md` — scene, properti, ekspresi, angle, dan cue.
+- `skills/3seconds-voice/SKILL.md` — suara, timing, caption, dan sinkronisasi.
+- `skills/3seconds-build/SKILL.md` — render dengan Python/Pillow + FFmpeg.
+- `skills/3seconds-qa/SKILL.md` — pemeriksaan hasil dan perbaikan.
+
+Referensi visual, kamera, audio, dan QA ada di `skills/3seconds-production/references/`. Gunakan sebagai panduan adaptasi; jangan mengganti renderer Python yang sudah ada dengan Remotion.
