@@ -12,9 +12,9 @@ description: Membuat video vertikal animasi edukasi bergaya studio kartun 3Secon
 - Ekspresi per adegan: bicara, serius, berpikir, terkejut, senang, dan sedih.
 - Gerakan kepala/tubuh, gestur tangan sesuai ekspresi, kedipan mata, dan mulut bicara; ekspresi tidak berganti acak di tengah satu adegan.
 - Caption besar di bagian bawah; warna putih dan kuning dengan outline gelap.
-- Kartu ilustrasi vektor khusus setiap scene: perjalanan, perbandingan, jam, rasa syukur, istirahat, ketenangan, keluarga, dan senyum; aset PNG opsional tetap didukung.
+- Kartu ilustrasi vektor khusus setiap scene: perjalanan, perbandingan, jam, rasa syukur, istirahat, ketenangan, keluarga, dan senyum; aset PNG opsional tetap didukung. Kartu dibatasi maksimal 360x300 piksel di area atas dan dirender di belakang presenter, sehingga tidak menutupi wajah, tangan, atau tubuh karakter.
 - Branding konsisten: badge watermark kanan atas dengan ikon otak kuning, nama OTAK DUIT, tagline CERDAS MENGELOLA UANG, logo neon di studio, dan identitas kuning pada hoodie presenter. Badge dirancang tetap terbaca di layar ponsel.
-- Kamera dinamis dengan zoom-in/out halus, pan horizontal/vertikal bergantian per adegan, fade singkat saat pergantian adegan, dan progress bar.
+- Kamera dinamis dengan zoom-in/out halus, pan horizontal/vertikal bergantian per adegan, fade singkat saat pergantian adegan, dan progress bar. Zoom/pan harus mempertahankan seluruh area presenter tetap terlihat; elemen dekoratif tidak boleh menutupi karakter.
 
 ## Input
 - `brief.txt`: satu caption untuk setiap scene, satu baris per scene.
