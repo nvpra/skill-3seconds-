@@ -76,3 +76,6 @@ Workflow produksi kini dilengkapi skill modular:
 Referensi tambahan gaya cut-paper, prinsip gerak/kamera, audio-caption sync, dan QA berada di `skills/3seconds-production/references/`.
 
 Paket ini mengadaptasi alur dan prinsip dari [papercut-explainer](https://github.com/0xS4N4TG/papercut-explainer), bukan menyalin seluruh library Remotion. Renderer utama tetap Python + Pillow + FFmpeg agar sesuai dengan skill 3seconds dan penggunaan Termux/Android. Pemberitahuan lisensi ada di `THIRD_PARTY_NOTICES.md`.
+
+
+Skill tambahan efek visual, transisi, dan sound design: `skills/3seconds-effects/SKILL.md`, `skills/3seconds-transitions/SKILL.md`, `skills/3seconds-sound-design/SKILL.md`.
