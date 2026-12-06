@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+# Hindari dua render menimpa MP4 yang sama pada waktu bersamaan.
+concurrency:
+  group: render-video-main
+  cancel-in-progress: false
+
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -45,9 +50,17 @@ jobs:
 
       - name: Save MP4 to repository
         run: |
+          # Simpan hasil render di luar working tree saat sinkronisasi.
+          cp output/OTAK-DUIT-Cara-Bahagia.mp4 /tmp/OTAK-DUIT-Cara-Bahagia.mp4
+          git fetch origin main
+          git rebase origin/main
+          cp /tmp/OTAK-DUIT-Cara-Bahagia.mp4 output/OTAK-DUIT-Cara-Bahagia.mp4
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add output/OTAK-DUIT-Cara-Bahagia.mp4
-          git commit -m "Add rendered OTAK DUIT MP4" || echo "No changes to commit"
-          git pull --rebase origin main
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "Add rendered OTAK DUIT MP4"
+            git push origin HEAD:main
+          else
+            echo "MP4 tidak berubah; tidak perlu commit."
+          fi
