@@ -45,7 +45,7 @@ def voice():
     raise SystemExit("TTS gagal. Pasang edge-tts atau espeak-ng.")
 
 def prepare_audio():
-    # Samakan loudness, kurangi noise frekuensi rendah, dan haluskan puncak suara.
+    # Samakan loudness dan durasi akhir sesuai target produksi bila diminta.
     q=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1","vo.mp3"],capture_output=True,text=True,check=True)
     duration=float(q.stdout.strip())
     if duration<=0: raise SystemExit("Audio narasi kosong atau durasinya tidak valid.")
@@ -57,6 +57,13 @@ def prepare_audio():
         f"afade=t=out:st={fade_out:.3f}:d=0.8,"
         "alimiter=limit=0.95")
     subprocess.run(["ffmpeg","-y","-i","vo.mp3","-af",af,"-ar","48000","-b:a","192k","vo_final.mp3"],check=True)
+    target=os.environ.get("TARGET_DURATION")
+    if target:
+        target=float(target)
+        if target<=0: raise SystemExit("TARGET_DURATION harus lebih dari nol.")
+        subprocess.run(["ffmpeg","-y","-i","vo_final.mp3","-af","apad","-t",str(target),"-ar","48000","-b:a","192k","vo_target.mp3"],check=True)
+        os.replace("vo_target.mp3","vo_final.mp3")
+        return target
     return duration
 
 def background(t):

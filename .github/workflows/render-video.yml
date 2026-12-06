@@ -43,7 +43,7 @@ jobs:
 
       - name: Render and verify MP4
         run: |
-          WATERMARK="OTAK DUIT" python scripts/video_gaya_milmo.py
+          WATERMARK="OTAK DUIT" TARGET_DURATION="60" python scripts/video_gaya_milmo.py
           ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 video_gaya_milmo.mp4
           # Jangan ubah file output yang dilacak Git sebelum rebase.
           cp video_gaya_milmo.mp4 /tmp/OTAK-DUIT-Cara-Bahagia.mp4
