@@ -6,6 +6,7 @@ on:
       - remotion-migration
     paths:
       - "public/character/*.zip"
+      - ".github/workflows/extract-character-assets.yml"
 
 permissions:
   contents: write
