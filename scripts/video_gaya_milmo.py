@@ -163,17 +163,41 @@ def draw_character(d,t,expression="talk"):
         d.ellipse((cx-17,cy+34,cx+17,cy+34+mouth),fill=(75,12,25))
 
 def overlay_card(im,idx,progress):
+    # Ilustrasi edukasi vektor unik untuk setiap adegan.
     path=f"assets/scene_{idx+1:02d}.png"
-    if not os.path.isfile(path): return im
     try:
-        card=Image.open(path).convert("RGB")
-        card.thumbnail((520,570))
-        x=(W-card.width)//2; y=390-int(12*math.sin(progress*math.pi))
-        shadow=Image.new("RGBA",(card.width+24,card.height+24),(0,0,0,0))
-        sd=ImageDraw.Draw(shadow); sd.rounded_rectangle((0,0,card.width+23,card.height+23),radius=22,fill=(0,0,0,150))
-        im.paste(shadow,(x-12,y-12),shadow)
-        im.paste(card,(x,y))
-    except Exception as e: print("Gagal memuat",path,e)
+        if os.path.isfile(path):
+            card=Image.open(path).convert("RGB"); card.thumbnail((520,570))
+        else:
+            card=Image.new("RGB",(500,430),(13,20,65)); d=ImageDraw.Draw(card,"RGBA")
+            d.rounded_rectangle((4,4,496,426),radius=28,fill=(13,20,65,245),outline=(100,210,255,230),width=4)
+            d.ellipse((385,25,455,95),fill=(239,255,55,240)); d.rectangle((25,320,475,385),fill=(29,45,105,255))
+            d.line((25,320,475,320),fill=(90,210,255,230),width=4); scene=idx%8
+            if scene==0:
+                d.polygon([(35,320),(155,165),(260,320)],fill=(65,110,175,255)); d.polygon([(175,320),(330,125),(470,320)],fill=(90,75,160,255)); d.line((65,320,130,275,190,280,255,220,315,235,390,165),fill=(239,255,55,255),width=12)
+            elif scene==1:
+                for x,col,h in [(90,(65,190,255,255),125),(205,(239,255,55,255),175),(320,(175,110,255,255),95)]: d.rounded_rectangle((x,320-h,x+75,320),radius=14,fill=col)
+                d.text((125,90),"JALANMU SENDIRI",font=font(27,True),fill="white")
+            elif scene==2:
+                d.ellipse((135,75,365,305),outline=(239,255,55,255),width=13); d.line((250,190,250,115),fill="white",width=9); d.line((250,190,315,225),fill="white",width=9); d.ellipse((237,177,263,203),fill=(239,255,55,255))
+            elif scene==3:
+                d.rounded_rectangle((150,205,345,320),radius=24,fill=(185,110,65,255)); d.arc((310,220,385,300),270,90,fill=(239,255,55,255),width=12); d.ellipse((215,140,285,205),fill=(150,230,255,170)); d.text((135,85),"HAL SEDERHANA",font=font(30,True),fill="white")
+            elif scene==4:
+                d.line((90,320,170,245,235,280,315,170,405,210),fill=(239,255,55,255),width=13); d.rounded_rectangle((125,285,375,330),radius=18,fill=(160,105,75,255)); d.text((155,115),"BOLEH REHAT",font=font(30,True),fill="white")
+            elif scene==5:
+                for y in [210,245,280,315]: d.arc((50,y-35,450,y+35),0,180,fill=(80,220,255,230),width=8)
+                d.ellipse((205,95,295,185),fill=(239,255,55,255)); d.text((190,130),"TENANG",font=font(25,True),fill=(20,30,70,255))
+            elif scene==6:
+                for x,y,r,col in [(155,150,42,(255,190,170,255)),(250,115,48,(255,220,180,255)),(345,150,42,(180,220,255,255))]:
+                    d.ellipse((x-r,y-r,x+r,y+r),fill=col,outline="white",width=4); d.rounded_rectangle((x-48,y+42,x+48,y+180),radius=30,fill=(95,135,220,255))
+                d.arc((155,130,345,315),0,180,fill=(239,255,55,255),width=12)
+            else:
+                d.ellipse((165,70,335,240),outline=(239,255,55,255),width=13); d.arc((205,125,295,205),5,175,fill="white",width=9); d.ellipse((205,115,225,135),fill="white"); d.ellipse((275,115,295,135),fill="white")
+                for x,y in [(90,100),(390,115),(115,260),(390,270)]: d.line((x-15,y,x+15,y),fill=(100,220,255,255),width=5); d.line((x,y-15,x,y+15),fill=(100,220,255,255),width=5)
+        x=(W-card.width)//2; y=385-int(14*math.sin(progress*math.pi))
+        shadow=Image.new("RGBA",(card.width+24,card.height+24),(0,0,0,0)); sd=ImageDraw.Draw(shadow); sd.rounded_rectangle((0,0,card.width+23,card.height+23),radius=24,fill=(0,0,0,155))
+        im.paste(shadow,(x-12,y-12),shadow); im.paste(card,(x,y))
+    except Exception as e: print("Gagal membuat ilustrasi scene",idx+1,e)
     return im
 
 def make_frame(caption,t,idx,total,scene_count,scene_id=None):
