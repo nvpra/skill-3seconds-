@@ -27,21 +27,37 @@ def wrap(draw,text,f,maxw):
     return lines
 
 def voice():
+    # Pertahankan audio manual; buat TTS hanya bila vo.mp3 belum tersedia.
     if os.path.isfile("vo.mp3") and os.path.getsize("vo.mp3"): return
     if not os.path.isfile("narasi.txt"): raise SystemExit("narasi.txt tidak ditemukan.")
     edge=shutil.which("edge-tts")
     if edge:
         try:
-            subprocess.run([edge,"--voice","id-ID-ArdiNeural","--file","narasi.txt","--write-media","vo.mp3"],check=True,timeout=120)
+            subprocess.run([edge,"--voice","id-ID-ArdiNeural","--rate=-5%","--pitch=-2Hz","--volume=+0%","--file","narasi.txt","--write-media","vo.mp3"],check=True,timeout=180)
             if os.path.isfile("vo.mp3") and os.path.getsize("vo.mp3"): return
         except Exception as e: print("Edge TTS gagal:",e)
     espeak=shutil.which("espeak-ng") or shutil.which("espeak")
     if espeak:
-        subprocess.run([espeak,"-v","id","-s","145","-p","38","-f","narasi.txt","-w","voice.wav"],check=True)
-        subprocess.run(["ffmpeg","-y","-i","voice.wav","-codec:a","libmp3lame","-qscale:a","3","vo.mp3"],check=True)
+        subprocess.run([espeak,"-v","id","-s","140","-p","38","-a","165","-f","narasi.txt","-w","voice.wav"],check=True)
+        subprocess.run(["ffmpeg","-y","-i","voice.wav","-codec:a","libmp3lame","-b:a","192k","vo.mp3"],check=True)
         os.remove("voice.wav")
         return
     raise SystemExit("TTS gagal. Pasang edge-tts atau espeak-ng.")
+
+def prepare_audio():
+    # Samakan loudness, kurangi noise frekuensi rendah, dan haluskan puncak suara.
+    q=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1","vo.mp3"],capture_output=True,text=True,check=True)
+    duration=float(q.stdout.strip())
+    if duration<=0: raise SystemExit("Audio narasi kosong atau durasinya tidak valid.")
+    fade_out=max(0.0,duration-0.8)
+    af=("highpass=f=75,lowpass=f=14000,"
+        "acompressor=threshold=-18dB:ratio=2.2:attack=15:release=220,"
+        "loudnorm=I=-16:TP=-1.5:LRA=11,"
+        "afade=t=in:st=0:d=0.25,"
+        f"afade=t=out:st={fade_out:.3f}:d=0.8,"
+        "alimiter=limit=0.95")
+    subprocess.run(["ffmpeg","-y","-i","vo.mp3","-af",af,"-ar","48000","-b:a","192k","vo_final.mp3"],check=True)
+    return duration
 
 def background(t):
     # Studio OTAK DUIT: ruang 2D berlapis dengan lampu bergerak dan properti.
@@ -298,8 +314,7 @@ def main():
     with open("brief.txt",encoding="utf-8") as f: scenes=[x.strip() for x in f if x.strip()]
     if not scenes: raise SystemExit("brief.txt kosong.")
     voice()
-    q=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1","vo.mp3"],capture_output=True,text=True,check=True)
-    duration=float(q.stdout.strip())
+    duration=prepare_audio()
     total=max(1,round(duration*FPS))
     folder="frames_milmo"; shutil.rmtree(folder,ignore_errors=True); os.makedirs(folder)
     try:
@@ -308,7 +323,7 @@ def main():
             start=round(s*total/len(scenes)); end=round((s+1)*total/len(scenes))
             for n in range(start,end):
                 make_frame(caption,n/FPS,n+1,total,len(scenes),s).save(f"{folder}/f{idx:06d}.jpg",quality=92); idx+=1
-        subprocess.run(["ffmpeg","-y","-framerate",str(FPS),"-i",f"{folder}/f%06d.jpg","-i","vo.mp3","-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p","-c:a","aac","-shortest","-movflags","+faststart","video_gaya_milmo.mp4"],check=True)
+        subprocess.run(["ffmpeg","-y","-framerate",str(FPS),"-i",f"{folder}/f%06d.jpg","-i","vo_final.mp3","-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p","-c:a","aac","-shortest","-movflags","+faststart","video_gaya_milmo.mp4"],check=True)
         subprocess.run(["ffprobe","-v","error","-show_entries","format=duration:stream=width,height","video_gaya_milmo.mp4"],check=True)
         print("MP4 berhasil dibuat:",os.path.abspath("video_gaya_milmo.mp4"))
     finally: shutil.rmtree(folder,ignore_errors=True)
