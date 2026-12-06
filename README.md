@@ -52,3 +52,7 @@ Workflow merender secara bergiliran agar file MP4 tidak saling bertabrakan. Hasi
 
 
 Workflow test: synchronize Git before copying rendered MP4 into the tracked output directory.
+
+
+### Tahap 7 — Branding OTAK DUIT
+Badge watermark kanan atas kini memuat ikon otak kuning, nama kanal, dan tagline “CERDAS MENGELOLA UANG”. Identitas visual diselaraskan dengan logo neon studio dan tulisan pada hoodie presenter.
