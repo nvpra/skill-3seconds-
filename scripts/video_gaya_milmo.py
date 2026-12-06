@@ -52,7 +52,7 @@ def prepare_audio():
     duration=float(q.stdout.strip())
     if duration<=0: raise SystemExit("Audio narasi kosong atau durasinya tidak valid.")
     fade_out=max(0.0,duration-0.8)
-    af=("highpass=f=75,lowpass=f=14000,"
+    af=("highpass=f=75,lowpass=f=10500,"
         "acompressor=threshold=-18dB:ratio=2.2:attack=15:release=220,"
         "loudnorm=I=-16:TP=-1.5:LRA=11,"
         "afade=t=in:st=0:d=0.25,"
@@ -198,7 +198,9 @@ def draw_character(d,t,expression="talk",view=0,mouth_open=0.35):
     # Hidung dan telinga memberi petunjuk arah pandang 3/4.
     if view:
         near=1 if view>0 else -1
-        d.ellipse((face_cx+near*(head_w-8)-7,cy-8,face_cx+near*(head_w+8)+7,cy+35),fill=skin,outline=(8,8,20),width=3)
+        ear_a=face_cx+near*(head_w-8)-7
+        ear_b=face_cx+near*(head_w+8)+7
+        d.ellipse((min(ear_a,ear_b),cy-8,max(ear_a,ear_b),cy+35),fill=skin,outline=(8,8,20),width=3)
         d.line((face_cx+view*8,cy+8,face_cx+view*17,cy+35,face_cx+view*8,cy+39),fill=(180,120,105),width=4)
     else:
         d.line((face_cx,cy+3,face_cx-4,cy+31,face_cx+5,cy+34),fill=(180,120,105),width=3)
