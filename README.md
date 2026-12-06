@@ -49,3 +49,6 @@ Render uji 1 menit: Cara Bahagia Tanpa Harus Menunggu Hidup Sempurna.
 
 ### Pembaruan audio dan penyimpanan MP4
 Workflow merender secara bergiliran agar file MP4 tidak saling bertabrakan. Hasil render disimpan setelah sinkronisasi branch utama.
+
+
+Workflow test: synchronize Git before copying rendered MP4 into the tracked output directory.
