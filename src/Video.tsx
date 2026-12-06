@@ -39,19 +39,32 @@ const SceneLayer: React.FC<{scene:Scene; watermark:string; index:number; mouthLe
   const frame=useCurrentFrame();
   const {fps}=useVideoConfig();
   const duration=Math.max(1,(scene.end-scene.start)*fps);
+  const globalFrame=Math.round(scene.start*fps)+frame;
+  const audioFrame=Math.max(0,Math.min(mouthLevels.length-1,globalFrame));
+  const mouthLevel=mouthLevels[audioFrame] ?? 0;
+  // Change camera only when the narration is active; hold each angle for a phrase-sized beat.
+  const beatFrames=Math.max(1,Math.round(fps*3));
+  const beatIndex=Math.floor(globalFrame/beatFrames);
+  const beatStart=beatIndex*beatFrames;
+  const beatEnd=Math.min(mouthLevels.length,beatStart+beatFrames);
+  let beatEnergy=0;
+  for(let i=beatStart;i<beatEnd;i++) beatEnergy+=mouthLevels[i] ?? 0;
+  beatEnergy=beatEnd>beatStart?beatEnergy/(beatEnd-beatStart):0;
+  const speaking=beatEnergy>0.10;
+  const cameraAngle=speaking?(beatIndex%3):scene.angle;
   const zoom=interpolate(frame,[0,duration],[1,1.035],clamp);
   const words=scene.caption.split(' ');
   const transition=scene.transition || (index===0?'fade':index%3===0?'whip':index%3===1?'paper':'zoom');
   return <AbsoluteFill style={{transform:`scale(${zoom})`}}>
     <SceneTransition kind={transition}>
-      <CameraEngine angle={scene.angle} duration={duration}>
+      <CameraEngine angle={cameraAngle} duration={duration}>
         <Backdrop kind={pickBackdrop(scene.caption)}/>
         <ParallaxLayer depth={0.6}>
           <div style={{position:'absolute',inset:'5% 5% auto',height:4,background:'linear-gradient(90deg,#36e0ff,#efff37)',boxShadow:'0 0 18px #36e0ff'}}/>
           <div style={{position:'absolute',top:105,left:0,right:0,textAlign:'center',fontSize:38,fontWeight:900,color:colors.yellow,textShadow:'0 3px 12px #000'}}>OTAK DUIT</div>
         </ParallaxLayer>
         <div style={{position:'absolute',top:175,left:'50%',transform:'translateX(-50%)',width:400,height:255,border:'3px solid #65dfff',borderRadius:28,background:'rgba(5,8,30,.8)',boxShadow:'0 14px 40px #050817',display:'flex',alignItems:'center',justifyContent:'center',color:'#efff37',fontSize:36,fontWeight:900,textAlign:'center',padding:22}}>IDE UTAMA<br/>{words.slice(0,3).join(' ')}</div>
-        <Presenter angle={scene.angle} mouthLevel={mouthLevels[Math.round(scene.start*fps)+frame] ?? 0}/>
+        <Presenter angle={cameraAngle} mouthLevel={mouthLevel}/>
         <div style={{position:'absolute',bottom:95,left:28,right:28,padding:'22px 20px',borderRadius:22,background:'rgba(4,6,20,.92)',border:'2px solid #7b7ee5',fontSize:43,lineHeight:1.2,fontWeight:900,textAlign:'center',color:colors.white,textShadow:'0 3px 4px #000'}}>{scene.caption}</div>
         <div style={{position:'absolute',top:28,right:24,padding:'12px 18px',borderRadius:14,border:'2px solid #efff37',background:'#05081b',color:colors.yellow,fontSize:21,fontWeight:900}}>{watermark}</div>
       </CameraEngine>
