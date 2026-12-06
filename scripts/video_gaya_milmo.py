@@ -190,7 +190,7 @@ def overlay_card(im,idx,progress):
     path=f"assets/scene_{idx+1:02d}.png"
     try:
         if os.path.isfile(path):
-            card=Image.open(path).convert("RGB"); card.thumbnail((520,570))
+            card=Image.open(path).convert("RGB"); card.thumbnail((360,300))
         else:
             card=Image.new("RGB",(500,430),(13,20,65)); d=ImageDraw.Draw(card,"RGBA")
             d.rounded_rectangle((4,4,496,426),radius=28,fill=(13,20,65,245),outline=(100,210,255,230),width=4)
@@ -217,7 +217,7 @@ def overlay_card(im,idx,progress):
             else:
                 d.ellipse((165,70,335,240),outline=(239,255,55,255),width=13); d.arc((205,125,295,205),5,175,fill="white",width=9); d.ellipse((205,115,225,135),fill="white"); d.ellipse((275,115,295,135),fill="white")
                 for x,y in [(90,100),(390,115),(115,260),(390,270)]: d.line((x-15,y,x+15,y),fill=(100,220,255,255),width=5); d.line((x,y-15,x,y+15),fill=(100,220,255,255),width=5)
-        x=(W-card.width)//2; y=385-int(14*math.sin(progress*math.pi))
+        x=(W-card.width)//2; y=190-int(8*math.sin(progress*math.pi))
         shadow=Image.new("RGBA",(card.width+24,card.height+24),(0,0,0,0)); sd=ImageDraw.Draw(shadow); sd.rounded_rectangle((0,0,card.width+23,card.height+23),radius=24,fill=(0,0,0,155))
         im.paste(shadow,(x-12,y-12),shadow); im.paste(card,(x,y))
     except Exception as e: print("Gagal membuat ilustrasi scene",idx+1,e)
@@ -268,7 +268,11 @@ def draw_subtitle(im,caption,phase,scene_id):
 
 def make_frame(caption,t,idx,total,scene_count,scene_id=None):
     if scene_id is None: scene_id=idx
-    im=background(t); d=ImageDraw.Draw(im)
+    im=background(t)
+    # Ilustrasi berada di area atas dan digambar sebelum presenter.
+    # Ukuran maksimal 360x300; area ini berakhir sebelum kepala presenter.
+    im=overlay_card(im,scene_id,(t*FPS)%FPS/FPS)
+    d=ImageDraw.Draw(im)
     # monitor and desk studio
     d.rounded_rectangle((22,795,220,945),radius=12,fill=(8,10,22),outline=(210,220,255),width=5)
     d.rectangle((38,812,204,927),fill=(228,232,244))
@@ -281,7 +285,6 @@ def make_frame(caption,t,idx,total,scene_count,scene_id=None):
     # keyboard
     d.rounded_rectangle((275,1012,460,1044),radius=7,fill=(24,25,35),outline=(220,220,230),width=2)
     draw_character(d,t,["talk","serious","thinking","surprised","happy","sad"][scene_id%6])
-    im=overlay_card(im,scene_id,(t*FPS)%FPS/FPS)
     d=ImageDraw.Draw(im)
     # Subtitle scene-timed: progressive reveal, keyword highlight, safe-area layout.
     scene_duration=max(0.5,(total/FPS)/max(1,scene_count))
