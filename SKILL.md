@@ -12,7 +12,7 @@ description: Membuat video vertikal animasi edukasi bergaya studio kartun 3Secon
 - Ekspresi per adegan: bicara, serius, berpikir, terkejut, senang, dan sedih.
 - Gerakan kepala/tubuh, gestur tangan sesuai ekspresi, kedipan mata, dan mulut bicara; ekspresi tidak berganti acak di tengah satu adegan.
 - Caption besar di bagian bawah; warna putih dan kuning dengan outline gelap.
-- Kartu ilustrasi/screenshot per scene bila aset tersedia.
+- Kartu ilustrasi vektor khusus setiap scene: perjalanan, perbandingan, jam, rasa syukur, istirahat, ketenangan, keluarga, dan senyum; aset PNG opsional tetap didukung.
 - Progress bar, watermark, dan transisi visual yang konsisten.
 
 ## Input
