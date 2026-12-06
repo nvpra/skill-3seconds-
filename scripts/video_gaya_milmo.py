@@ -200,6 +200,49 @@ def overlay_card(im,idx,progress):
     except Exception as e: print("Gagal membuat ilustrasi scene",idx+1,e)
     return im
 
+def draw_subtitle(im,caption,phase,scene_id):
+    # Subtitle responsif: muncul bertahap, kata kunci diberi aksen kuning.
+    d=ImageDraw.Draw(im)
+    words=caption.split()
+    if not words: return im
+    reveal_ratio=max(0.18,min(1.0,phase/0.22))
+    visible=max(1,min(len(words),math.ceil(len(words)*reveal_ratio)))
+    shown=words[:visible]
+    size=46
+    while size>32:
+        f=font(size,True); lines=[]; current=[]; width=0
+        for word in shown:
+            ww=d.textbbox((0,0),word,font=f)[2]
+            extra=ww+(12 if current else 0)
+            if current and width+extra>W-90:
+                lines.append(current); current=[word]; width=ww
+            else:
+                current.append(word); width+=extra
+        if current: lines.append(current)
+        if len(lines)<=3: break
+        size-=2
+    f=font(size,True)
+    line_h=size+17
+    panel_h=len(lines)*line_h+34
+    top=1128-panel_h
+    rise=int(18*(1-min(1,phase/0.16)))
+    top+=rise
+    d.rounded_rectangle((22,top,W-22,top+panel_h),radius=20,fill=(5,7,22),outline=(105,105,230),width=3)
+    keywords={"uang","bahagia","gaji","utang","hemat","waktu","keluarga","istirahat","stres","tenang","pilihan","hidup","kaya"}
+    for li,line in enumerate(lines):
+        widths=[d.textbbox((0,0),w,font=f)[2] for w in line]
+        total_w=sum(widths)+12*(len(line)-1)
+        x=(W-total_w)//2
+        y=top+14+li*line_h
+        for word,ww in zip(line,widths):
+            clean=word.strip(".,!?;:()[]{}\"'").lower()
+            color=YELLOW if clean in keywords or ((scene_id+li)%5==0 and word==line[-1]) else WHITE
+            d.text((x+2,y+3),word,font=f,fill=(0,0,0),stroke_width=3,stroke_fill=(0,0,0))
+            d.text((x,y),word,font=f,fill=color,stroke_width=2,stroke_fill=(0,0,0))
+            x+=ww+12
+    return im
+
+
 def make_frame(caption,t,idx,total,scene_count,scene_id=None):
     if scene_id is None: scene_id=idx
     im=background(t); d=ImageDraw.Draw(im)
@@ -217,24 +260,17 @@ def make_frame(caption,t,idx,total,scene_count,scene_id=None):
     draw_character(d,t,["talk","serious","thinking","surprised","happy","sad"][scene_id%6])
     im=overlay_card(im,scene_id,(t*FPS)%FPS/FPS)
     d=ImageDraw.Draw(im)
-    # Caption panel, alternating yellow/white emphasis
-    lines=wrap(d,caption,font(47,True),W-70)
-    if len(lines)>3: lines=lines[:3]
-    block_h=len(lines)*59+30; top=1120-block_h
-    d.rounded_rectangle((24,top,W-24,1135),radius=18,fill=(5,7,22),outline=(100,85,220),width=3)
-    for j,line in enumerate(lines):
-        color=YELLOW if (idx+j)%2 else WHITE
-        box=d.textbbox((0,0),line,font=font(47,True)); x=(W-(box[2]-box[0]))//2
-        y=top+12+j*59
-        d.text((x,y),line,font=font(47,True),fill=color,stroke_width=4,stroke_fill=(0,0,0))
+    # Subtitle scene-timed: progressive reveal, keyword highlight, safe-area layout.
+    scene_duration=max(0.5,(total/FPS)/max(1,scene_count))
+    phase=(t % scene_duration)/scene_duration
+    im=draw_subtitle(im,caption,phase,scene_id)
+    d=ImageDraw.Draw(im)
     # progress bar and watermark
     d.rectangle((0,H-12,W,H),fill=(8,8,20))
     d.rectangle((0,H-12,int(W*(idx+1)/max(1,scene_count)),H),fill=YELLOW)
     watermark=os.environ.get("WATERMARK","OTAK DUIT")
     d.text((W-205,28),watermark,font=font(20,True),fill=(255,255,255,210))
     # Kamera dinamis: zoom halus dan pan bergantian, tetap menjaga kanvas 9:16.
-    scene_duration=max(0.5,(total/FPS)/max(1,scene_count))
-    phase=(t % scene_duration)/scene_duration
     zoom=1.0+0.075*(0.5-0.5*math.cos(2*math.pi*phase))
     sw,sh=int(W*zoom),int(H*zoom)
     enlarged=im.resize((sw,sh),Image.Resampling.LANCZOS)
