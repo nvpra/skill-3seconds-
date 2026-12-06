@@ -60,3 +60,19 @@ Badge watermark kanan atas kini memuat ikon otak kuning, nama kanal, dan tagline
 
 ### Tahap 8 — Otomatisasi produksi
 Setiap perubahan file proyek di branch `main` memicu workflow render. Render dijalankan bergiliran, MP4 diverifikasi dengan ffprobe, salinan cadangan diunggah sebagai artefak GitHub selama 7 hari, dan ringkasan durasi serta ukuran dicatat pada hasil Actions. MP4 utama tetap disimpan di `output/` pada repository.
+
+
+## Paket skill produksi
+
+Workflow produksi kini dilengkapi skill modular:
+1. Strategi — `skills/3seconds-strategy/SKILL.md`
+2. Hook — `skills/3seconds-hook/SKILL.md`
+3. Naskah — `skills/3seconds-script/SKILL.md`
+4. Storyboard — `skills/3seconds-storyboard/SKILL.md`
+5. Voice & sinkronisasi — `skills/3seconds-voice/SKILL.md`
+6. Build/render — `skills/3seconds-build/SKILL.md`
+7. QA — `skills/3seconds-qa/SKILL.md`
+
+Referensi tambahan gaya cut-paper, prinsip gerak/kamera, audio-caption sync, dan QA berada di `skills/3seconds-production/references/`.
+
+Paket ini mengadaptasi alur dan prinsip dari [papercut-explainer](https://github.com/0xS4N4TG/papercut-explainer), bukan menyalin seluruh library Remotion. Renderer utama tetap Python + Pillow + FFmpeg agar sesuai dengan skill 3seconds dan penggunaan Termux/Android. Pemberitahuan lisensi ada di `THIRD_PARTY_NOTICES.md`.
