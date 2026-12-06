@@ -150,7 +150,8 @@ def overlay_card(im,idx,progress):
     except Exception as e: print("Gagal memuat",path,e)
     return im
 
-def make_frame(caption,t,idx,total,scene_count):
+def make_frame(caption,t,idx,total,scene_count,scene_id=None):
+    if scene_id is None: scene_id=idx
     im=background(t); d=ImageDraw.Draw(im)
     # monitor and desk studio
     d.rounded_rectangle((22,795,220,945),radius=12,fill=(8,10,22),outline=(210,220,255),width=5)
@@ -163,8 +164,8 @@ def make_frame(caption,t,idx,total,scene_count):
     d.ellipse((562,850,618,925),fill=(35,37,48),outline=(200,205,225),width=4)
     # keyboard
     d.rounded_rectangle((275,1012,460,1044),radius=7,fill=(24,25,35),outline=(220,220,230),width=2)
-    draw_character(d,t,["talk","serious","thinking","surprised","happy","sad"][idx%6])
-    im=overlay_card(im,idx,(t*FPS)%FPS/FPS)
+    draw_character(d,t,["talk","serious","thinking","surprised","happy","sad"][scene_id%6])
+    im=overlay_card(im,scene_id,(t*FPS)%FPS/FPS)
     d=ImageDraw.Draw(im)
     # Caption panel, alternating yellow/white emphasis
     lines=wrap(d,caption,font(47,True),W-70)
@@ -197,7 +198,7 @@ def main():
         for s,caption in enumerate(scenes):
             start=round(s*total/len(scenes)); end=round((s+1)*total/len(scenes))
             for n in range(start,end):
-                make_frame(caption,n/FPS,n+1,total,len(scenes)).save(f"{folder}/f{idx:06d}.jpg",quality=92); idx+=1
+                make_frame(caption,n/FPS,n+1,total,len(scenes),s).save(f"{folder}/f{idx:06d}.jpg",quality=92); idx+=1
         subprocess.run(["ffmpeg","-y","-framerate",str(FPS),"-i",f"{folder}/f%06d.jpg","-i","vo.mp3","-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p","-c:a","aac","-shortest","-movflags","+faststart","video_gaya_milmo.mp4"],check=True)
         subprocess.run(["ffprobe","-v","error","-show_entries","format=duration:stream=width,height","video_gaya_milmo.mp4"],check=True)
         print("MP4 berhasil dibuat:",os.path.abspath("video_gaya_milmo.mp4"))
