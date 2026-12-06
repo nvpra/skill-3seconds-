@@ -27,8 +27,9 @@ description: Membuat video vertikal animasi edukasi bergaya studio kartun 3Secon
 3. Buat suara pria Indonesia ArdiNeural melalui Microsoft Edge TTS bila `vo.mp3` belum disediakan. eSpeak Indonesia menjadi cadangan.
 4. Render presenter OTAK DUIT dengan ekspresi dan gestur yang stabil per adegan, studio, caption, gerak, dan kartu ilustrasi dengan Python + Pillow.
 5. Terapkan gerakan kamera zoom/pan dan fade transisi yang halus tanpa mengubah format 9:16.
-5. Gabungkan frame dan audio dengan FFmpeg menjadi MP4.
-6. Verifikasi file dengan ffprobe sebelum membagikannya.
+5. Rapikan audio narasi (level suara, puncak, dan fade) menjadi `vo_final.mp3`.
+6. Gabungkan frame dan audio final dengan FFmpeg menjadi MP4.
+7. Verifikasi file dengan ffprobe sebelum membagikannya.
 
 ## Tanpa AI generatif
 Jangan memakai AI generatif untuk membuat gambar, video, karakter, atau menyusun adegan. Visual dibuat oleh kode Python/Pillow dan aset gambar yang disediakan. TTS hanya mengubah naskah menjadi suara; tidak membutuhkan API key atau kredit AI generatif.
@@ -47,8 +48,8 @@ python scripts/video_gaya_milmo.py
 Output: `video_gaya_milmo.mp4` di Downloads. Watermark dapat diatur melalui variabel lingkungan `WATERMARK`; default: `OTAK DUIT`.
 
 ## Aturan
-- Suara pria Indonesia `id-ID-ArdiNeural` menjadi default.
-- Audio narasi wajib masuk ke MP4.
+- Suara pria Indonesia `id-ID-ArdiNeural` menjadi default dengan tempo sedikit lebih tenang dan pitch lebih rendah; eSpeak Indonesia menjadi cadangan.
+- Audio narasi wajib masuk ke MP4; diproses dengan high-pass/low-pass ringan, kompresi, normalisasi loudness target -16 LUFS, limiter, dan fade-in/fade-out singkat. Audio akhir disimpan sebagai `vo_final.mp3`; file `vo.mp3` asli tetap dipertahankan.
 - Jika `vo.mp3` disediakan, jangan buat ulang.
 - Caption hanya diambil dari `brief.txt`.
 - Jangan menghapus input atau MP4 sebelum pengguna mengonfirmasi sudah mengunduh.
