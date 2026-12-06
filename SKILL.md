@@ -8,7 +8,9 @@ description: Membuat video vertikal animasi edukasi bergaya studio kartun 3Secon
 ## Arah visual
 - Video vertikal 9:16, 720x1280, 30 FPS.
 - Studio presenter bernuansa biru-ungu dengan garis neon, rak, jendela, meja, monitor, dan mikrofon.
-- Presenter kartun 2D berambut cokelat, kaus biru, gerakan tubuh/tangan, mulut bicara, dan ekspresi.
+- Presenter kartun 2D OTAK DUIT: rambut cokelat, hoodie gelap dengan tulisan OTAK DUIT kuning, bentuk wajah dan kostum konsisten.
+- Ekspresi per adegan: bicara, serius, berpikir, terkejut, senang, dan sedih.
+- Gerakan kepala/tubuh, gestur tangan sesuai ekspresi, kedipan mata, dan mulut bicara; ekspresi tidak berganti acak di tengah satu adegan.
 - Caption besar di bagian bawah; warna putih dan kuning dengan outline gelap.
 - Kartu ilustrasi/screenshot per scene bila aset tersedia.
 - Progress bar, watermark, dan transisi visual yang konsisten.
@@ -23,7 +25,7 @@ description: Membuat video vertikal animasi edukasi bergaya studio kartun 3Secon
 1. Susun naskah dan pecah menjadi caption singkat per scene.
 2. Simpan caption di `brief.txt` dan naskah di `narasi.txt`.
 3. Buat suara pria Indonesia ArdiNeural melalui Microsoft Edge TTS bila `vo.mp3` belum disediakan. eSpeak Indonesia menjadi cadangan.
-4. Render karakter, studio, caption, gerak, dan kartu ilustrasi dengan Python + Pillow.
+4. Render presenter OTAK DUIT dengan ekspresi dan gestur yang stabil per adegan, studio, caption, gerak, dan kartu ilustrasi dengan Python + Pillow.
 5. Gabungkan frame dan audio dengan FFmpeg menjadi MP4.
 6. Verifikasi file dengan ffprobe sebelum membagikannya.
 
